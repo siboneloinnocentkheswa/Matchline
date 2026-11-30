@@ -1,0 +1,3196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#07111f">
+<title>Matchline</title>
+
+<style>
+/* =========================================================
+   MATCHLINE
+   Single-File Esports & Competition Platform
+   Created by Sibonelo Innocent Kheswa
+   ========================================================= */
+
+:root{
+    --bg:#07111f;
+    --bg2:#0b1728;
+    --card:#101d31;
+    --card2:#162844;
+    --border:#243957;
+
+    --blue:#3b82f6;
+    --blue2:#2563eb;
+
+    --green:#10b981;
+    --red:#ef4444;
+    --yellow:#f59e0b;
+    --purple:#8b5cf6;
+    --cyan:#06b6d4;
+    --accent:#38bdf8;
+
+    --text:#f8fafc;
+    --muted:#94a3b8;
+
+    --radius:14px;
+    --nav-height:72px;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:
+        radial-gradient(circle at top right,rgba(56,189,248,.13),transparent 36%),
+        radial-gradient(circle at top left,rgba(59,130,246,.15),transparent 40%),
+        var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:calc(var(--nav-height) + 24px);
+}
+
+button,input,select{
+    font:inherit;
+}
+
+button{
+    -webkit-tap-highlight-color:transparent;
+}
+
+.hidden{
+    display:none !important;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.topbar{
+    position:sticky;
+    top:0;
+    z-index:100;
+    min-height:64px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 18px;
+    background:rgba(10,22,38,.96);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:1.12rem;
+    font-weight:900;
+    letter-spacing:.3px;
+}
+
+.brand-icon{
+    width:38px;
+    height:38px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    box-shadow:0 6px 20px rgba(59,130,246,.24);
+}
+
+.brand-text span{
+    color:var(--accent);
+}
+
+.status{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:.76rem;
+    color:var(--muted);
+    font-weight:600;
+}
+
+.status-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 10px var(--green);
+}
+
+/* =========================================================
+   MAIN CONTAINER (MOBILE TO LARGE TV)
+   ========================================================= */
+
+.container{
+    width:100%;
+    max-width:1180px;
+    margin:0 auto;
+    padding:18px 16px;
+}
+
+@media(min-width:1400px){
+    .container{
+        max-width:1440px;
+        padding:24px 28px;
+    }
+    .stats{
+        gap:16px;
+    }
+    .stat-value{
+        font-size:1.7rem;
+    }
+    .hero h1{
+        font-size:3rem;
+    }
+}
+
+.page{
+    display:none;
+    animation:pageIn .2s ease;
+}
+
+.page.active{
+    display:block;
+}
+
+@keyframes pageIn{
+    from{opacity:0;transform:translateY(4px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+/* =========================================================
+   HERO & STATS
+   ========================================================= */
+
+.hero{
+    background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(6,182,212,.11));
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:18px;
+    overflow:hidden;
+    position:relative;
+}
+
+.hero:after{
+    content:"";
+    position:absolute;
+    width:200px;
+    height:200px;
+    right:-80px;
+    top:-80px;
+    border-radius:50%;
+    background:rgba(56,189,248,.08);
+    pointer-events:none;
+}
+
+.hero h1{
+    font-size:clamp(1.75rem,6vw,2.75rem);
+    line-height:1.06;
+    margin-bottom:8px;
+}
+
+.hero h1 span{
+    color:var(--accent);
+}
+
+.hero p{
+    color:var(--muted);
+    font-size:.92rem;
+    line-height:1.6;
+    max-width:680px;
+}
+
+.creator-tag{
+    display:inline-block;
+    margin-top:12px;
+    font-size:.75rem;
+    color:#7dd3fc;
+    font-weight:700;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.stat{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:15px 10px;
+    text-align:center;
+}
+
+.stat-icon{
+    font-size:1.15rem;
+    margin-bottom:5px;
+}
+
+.stat-value{
+    font-size:1.38rem;
+    font-weight:900;
+}
+
+.stat-label{
+    color:var(--muted);
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    margin-top:4px;
+}
+
+/* =========================================================
+   SECTION HEADERS & BUTTONS
+   ========================================================= */
+
+.section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:22px 0 12px;
+}
+
+.section-head h2{
+    font-size:1.18rem;
+}
+
+.section-head p{
+    color:var(--muted);
+    font-size:.76rem;
+    margin-top:2px;
+}
+
+.btn{
+    border:0;
+    border-radius:9px;
+    padding:10px 14px;
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+    transition:.15s;
+    min-height:40px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+}
+
+.btn:active{
+    transform:scale(.97);
+}
+
+.btn-primary{background:var(--blue);}
+.btn-primary:hover{background:var(--blue2);}
+.btn-success{background:var(--green);}
+.btn-danger{background:var(--red);}
+.btn-warning{background:var(--yellow);color:#111827;}
+.btn-purple{background:var(--purple);}
+.btn-cyan{background:var(--cyan);color:#06131c;}
+.btn-dark{background:var(--card2);border:1px solid var(--border);}
+.btn-dark:hover{border-color:#3a5882;}
+
+.btn-small{
+    padding:7px 11px;
+    min-height:34px;
+    font-size:.78rem;
+}
+
+button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+/* =========================================================
+   CARDS & QUICK ACTIONS
+   ========================================================= */
+
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+}
+
+.quick-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+}
+
+.quick{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px 10px;
+    cursor:pointer;
+    text-align:center;
+    transition:.15s;
+}
+
+.quick:hover{
+    background:var(--card2);
+    border-color:#3b5b87;
+}
+
+.quick-icon{
+    font-size:1.5rem;
+    margin-bottom:7px;
+}
+
+.quick strong{
+    display:block;
+    font-size:.82rem;
+}
+
+.quick small{
+    color:var(--muted);
+    font-size:.66rem;
+}
+
+/* =========================================================
+   FORMS & MODE SELECTOR
+   ========================================================= */
+
+.form-group{
+    margin-bottom:14px;
+}
+
+.form-label{
+    display:block;
+    color:var(--muted);
+    font-size:.76rem;
+    margin-bottom:6px;
+    font-weight:600;
+}
+
+.input,.select{
+    width:100%;
+    background:#081322;
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:11px 12px;
+    outline:none;
+    min-height:44px;
+}
+
+.input:focus,.select:focus{
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(59,130,246,.14);
+}
+
+.form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.mode-pills{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:16px;
+}
+
+.mode-pill{
+    background:#081322;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 8px;
+    text-align:center;
+    cursor:pointer;
+    transition:.15s;
+}
+
+.mode-pill.active{
+    background:rgba(59,130,246,.16);
+    border-color:var(--blue);
+    color:#93c5fd;
+}
+
+.mode-pill strong{
+    display:block;
+    font-size:.78rem;
+}
+
+.mode-pill small{
+    display:block;
+    font-size:.62rem;
+    color:var(--muted);
+    margin-top:2px;
+}
+
+.search-box{
+    position:relative;
+    margin-bottom:12px;
+}
+
+.search-box span{
+    position:absolute;
+    left:12px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--muted);
+}
+
+.search-box input{
+    padding-left:38px;
+}
+
+/* =========================================================
+   PLAYERS & LEADERBOARD
+   ========================================================= */
+
+.player-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+    gap:10px;
+}
+
+.player-card{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:13px;
+}
+
+.avatar{
+    width:42px;
+    height:42px;
+    flex:none;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:linear-gradient(135deg,#2563eb,#06b6d4);
+    font-weight:900;
+}
+
+.player-main{
+    flex:1;
+    min-width:0;
+}
+
+.player-name{
+    font-weight:800;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.player-meta{
+    color:var(--muted);
+    font-size:.7rem;
+    margin-top:3px;
+}
+
+.player-elo{
+    text-align:right;
+}
+
+.player-elo strong{
+    display:block;
+    color:#60a5fa;
+    font-size:1rem;
+}
+
+.player-elo small{
+    color:var(--muted);
+    font-size:.65rem;
+}
+
+.table-wrap{
+    width:100%;
+    overflow-x:auto;
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    background:var(--card);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:580px;
+}
+
+th{
+    background:#0d192a;
+    color:var(--muted);
+    text-align:left;
+    padding:11px;
+    font-size:.66rem;
+    text-transform:uppercase;
+    white-space:nowrap;
+}
+
+td{
+    padding:11px;
+    border-top:1px solid var(--border);
+    font-size:.8rem;
+    white-space:nowrap;
+}
+
+.rank{
+    font-weight:900;
+    color:var(--yellow);
+}
+
+/* =========================================================
+   MATCHES & COMPETITIONS
+   ========================================================= */
+
+.match-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+    gap:10px;
+}
+
+.match{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:15px;
+}
+
+.match-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 8px;
+    border-radius:6px;
+    font-size:.63rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+}
+
+.badge-pending{background:rgba(245,158,11,.14);color:#fbbf24;}
+.badge-completed{background:rgba(16,185,129,.14);color:#34d399;}
+.badge-friendly{background:rgba(6,182,212,.14);color:#22d3ee;}
+.badge-tournament{background:rgba(139,92,246,.15);color:#c4b5fd;}
+.badge-league{background:rgba(59,130,246,.16);color:#93c5fd;}
+.badge-lvl{background:rgba(56,189,248,.16);color:#7dd3fc;}
+
+.match-date{
+    color:var(--muted);
+    font-size:.66rem;
+}
+
+.match-players{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    text-align:center;
+    gap:10px;
+}
+
+.match-player{
+    min-width:0;
+}
+
+.match-player strong{
+    display:block;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:.86rem;
+}
+
+.match-player small{
+    color:var(--muted);
+    font-size:.66rem;
+}
+
+.elo-delta{
+    font-weight:700;
+    margin-left:3px;
+}
+
+.elo-up{color:#34d399;}
+.elo-down{color:#f87171;}
+
+.match-score{
+    font-size:1.32rem;
+    font-weight:900;
+}
+
+.match-score.pending{
+    font-size:.76rem;
+    color:var(--muted);
+}
+
+.match-actions{
+    display:flex;
+    gap:7px;
+    justify-content:flex-end;
+    margin-top:12px;
+}
+
+.comp-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:12px;
+}
+
+.comp-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.comp-title{
+    font-weight:900;
+    font-size:1.02rem;
+    margin:8px 0 6px;
+}
+
+.comp-info{
+    color:var(--muted);
+    font-size:.74rem;
+    line-height:1.7;
+}
+
+.comp-actions{
+    display:flex;
+    gap:7px;
+    margin-top:14px;
+}
+
+/* =========================================================
+   COMPETITION HUB VIEW (STANDINGS, BRACKET, POST MODE)
+   ========================================================= */
+
+.champion-banner{
+    background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(56,189,248,.16));
+    border:1px solid rgba(245,158,11,.45);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    margin-bottom:14px;
+}
+
+.champion-banner small{
+    display:block;
+    color:#fbbf24;
+    font-size:.66rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:4px;
+}
+
+.champion-banner strong{
+    font-size:1.12rem;
+}
+
+.subtabs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+}
+
+.subtab{
+    padding:8px 13px;
+    border-radius:9px;
+    background:var(--card2);
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-size:.78rem;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.subtab.active{
+    background:var(--blue);
+    border-color:var(--blue);
+    color:white;
+}
+
+.group-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:12px;
+    margin-bottom:14px;
+}
+
+.tie-card{
+    border:1px solid var(--border);
+    background:#0b1728;
+    border-radius:10px;
+    padding:12px;
+    margin-bottom:10px;
+}
+
+.tie-head{
+    display:flex;
+    justify-content:space-between;
+    font-size:.68rem;
+    color:var(--muted);
+    margin-bottom:8px;
+    font-weight:700;
+}
+
+.tie-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:6px 0;
+    font-size:.82rem;
+    gap:8px;
+}
+
+.tie-row + .tie-row{
+    border-top:1px solid rgba(36,57,87,.65);
+}
+
+.tie-row.winner{
+    color:#34d399;
+    font-weight:800;
+}
+
+.leg-pills{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-top:8px;
+    font-size:.72rem;
+    color:var(--muted);
+}
+
+.leg-pill{
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:4px 8px;
+    border-radius:6px;
+}
+
+.bracket{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:12px;
+}
+
+.round{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px;
+}
+
+.round-title{
+    font-size:.82rem;
+    font-weight:900;
+    margin-bottom:10px;
+    color:#60a5fa;
+}
+
+.lvl-score-grid{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    gap:10px;
+    align-items:center;
+    text-align:center;
+    background:#081322;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:14px;
+}
+
+.lvl-score-grid strong{
+    display:block;
+    font-size:.9rem;
+}
+
+.lvl-score-grid .pts{
+    font-size:1.6rem;
+    font-weight:900;
+    color:#60a5fa;
+    margin:4px 0 2px;
+}
+
+.lvl-score-grid small{
+    color:var(--muted);
+    font-size:.7rem;
+}
+
+.post-footer-credit{
+    display:none;
+    text-align:center;
+    color:var(--muted);
+    font-size:.68rem;
+    margin-top:14px;
+    padding-top:10px;
+    border-top:1px solid var(--border);
+}
+
+.post-mode .admin-only{
+    display:none !important;
+}
+
+.post-mode .post-footer-credit{
+    display:block;
+}
+
+/* =========================================================
+   PARTICIPANT SELECTOR & MODALS
+   ========================================================= */
+
+.participant-selector{
+    max-height:220px;
+    overflow-y:auto;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#081322;
+}
+
+.participant-option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 12px;
+    border-bottom:1px solid rgba(36,57,87,.6);
+    cursor:pointer;
+}
+
+.participant-option:last-child{
+    border-bottom:0;
+}
+
+.participant-option input{
+    width:18px;
+    height:18px;
+}
+
+.participant-option span{
+    font-size:.8rem;
+}
+
+.empty{
+    text-align:center;
+    padding:30px 15px;
+    color:var(--muted);
+}
+
+.empty-icon{
+    font-size:2rem;
+    margin-bottom:8px;
+}
+
+.empty strong{
+    display:block;
+    color:var(--text);
+    margin-bottom:4px;
+}
+
+.empty p{
+    font-size:.76rem;
+    line-height:1.5;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    background:rgba(0,0,0,.78);
+    backdrop-filter:blur(6px);
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-box{
+    width:100%;
+    max-width:500px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px;
+    box-shadow:0 20px 70px rgba(0,0,0,.55);
+}
+
+.modal-wide .modal-box{
+    max-width:920px;
+}
+
+.modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+}
+
+.modal-head h3{
+    font-size:1.02rem;
+}
+
+.close{
+    width:34px;
+    height:34px;
+    border:0;
+    border-radius:8px;
+    background:var(--card2);
+    color:var(--muted);
+    cursor:pointer;
+    font-size:1.15rem;
+    flex:none;
+}
+
+.modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:16px;
+}
+
+/* =========================================================
+   TOAST, BOTTOM NAV & FOOTER
+   ========================================================= */
+
+#toast{
+    position:fixed;
+    left:50%;
+    bottom:92px;
+    transform:translate(-50%,20px);
+    opacity:0;
+    pointer-events:none;
+    z-index:3000;
+    background:#16253b;
+    border:1px solid var(--border);
+    color:white;
+    padding:11px 16px;
+    border-radius:9px;
+    font-size:.76rem;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+    transition:.25s;
+    max-width:92%;
+    text-align:center;
+}
+
+#toast.show{
+    opacity:1;
+    transform:translate(-50%,0);
+}
+
+#toast.success{border-color:rgba(16,185,129,.5);}
+#toast.error{border-color:rgba(239,68,68,.5);}
+
+.bottom-nav{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:var(--nav-height);
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    z-index:200;
+    background:rgba(10,22,38,.97);
+    border-top:1px solid var(--border);
+    backdrop-filter:blur(14px);
+    padding-bottom:env(safe-area-inset-bottom);
+}
+
+.nav-btn{
+    border:0;
+    background:none;
+    color:var(--muted);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:60px;
+    height:58px;
+    cursor:pointer;
+}
+
+.nav-icon{font-size:1.1rem;}
+.nav-label{font-size:.62rem;}
+
+.nav-btn.active{
+    color:#60a5fa;
+}
+
+.nav-btn.active .nav-label{
+    font-weight:800;
+}
+
+.settings-list{
+    display:grid;
+    gap:10px;
+}
+
+.setting{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:15px;
+}
+
+.setting strong{display:block;font-size:.84rem;}
+.setting p{color:var(--muted);font-size:.7rem;margin-top:3px;}
+
+.site-credit{
+    text-align:center;
+    color:var(--muted);
+    font-size:.74rem;
+    margin-top:28px;
+    padding-top:14px;
+    border-top:1px solid rgba(36,57,87,.55);
+}
+
+@media(min-width:760px){
+    .bottom-nav{
+        left:50%;
+        transform:translateX(-50%);
+        width:min(680px,92%);
+        bottom:15px;
+        border:1px solid var(--border);
+        border-radius:18px;
+        height:62px;
+        box-shadow:0 15px 50px rgba(0,0,0,.35);
+    }
+    body{
+        padding-bottom:100px;
+    }
+}
+
+@media(max-width:520px){
+    .stats,.quick-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+    .form-row,.mode-pills{
+        grid-template-columns:1fr;
+    }
+    .status{
+        display:none;
+    }
+    .modal{
+        align-items:flex-end;
+        padding:0;
+    }
+    .modal-box{
+        max-width:none;
+        border-radius:18px 18px 0 0;
+        max-height:92vh;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">⚽</div>
+        <div class="brand-text">MATCH<span>LINE</span></div>
+    </div>
+    <div class="status">
+        <span class="status-dot"></span>
+        Sibonelo Innocent Kheswa
+    </div>
+</header>
+
+<main class="container">
+
+<!-- =========================================================
+     HOME
+     ========================================================= -->
+<section id="page-home" class="page active">
+    <div class="hero">
+        <h1>MATCH<span>LINE</span></h1>
+        <p>
+            Run World Cup and UCL style tournaments with two-legged ties and a single-leg final,
+            1-leg or 2-leg domestic leagues, and cross-league 4v4–20v20 head-to-head wars.
+        </p>
+        <div class="creator-tag">Created by Sibonelo Innocent Kheswa</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="statPlayers">0</div>
+            <div class="stat-label">Players</div>
+        </div>
+        <div class="stat">
+            <div class="stat-icon">⚔️</div>
+            <div class="stat-value" id="statMatches">0</div>
+            <div class="stat-label">1v1 Played</div>
+        </div>
+        <div class="stat">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-value" id="statCompetitions">0</div>
+            <div class="stat-label">Competitions</div>
+        </div>
+        <div class="stat">
+            <div class="stat-icon">🎮</div>
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">Pending 1v1</div>
+        </div>
+    </div>
+
+    <div class="section-head">
+        <div>
+            <h2>Quick Actions</h2>
+            <p>Jump straight into hosting</p>
+        </div>
+    </div>
+
+    <div class="quick-grid">
+        <div class="quick" onclick="openModal('addPlayerModal')">
+            <div class="quick-icon">👤</div>
+            <strong>Add Player</strong>
+            <small>Register & assign league</small>
+        </div>
+        <div class="quick" onclick="openCompetitionModal('tournament')">
+            <div class="quick-icon">🏆</div>
+            <strong>Tournament</strong>
+            <small>Groups + 2-Leg KO</small>
+        </div>
+        <div class="quick" onclick="openCompetitionModal('league')">
+            <div class="quick-icon">📋</div>
+            <strong>League Phase</strong>
+            <small>1 or 2 Legs table</small>
+        </div>
+        <div class="quick" onclick="openCompetitionModal('lvl')">
+            <div class="quick-icon">🔥</div>
+            <strong>League vs League</strong>
+            <small>4v4 up to 20v20 H2H</small>
+        </div>
+    </div>
+
+    <div class="section-head">
+        <div>
+            <h2>Recent 1v1 Matches</h2>
+            <p>Latest head-to-head results</p>
+        </div>
+        <button class="btn btn-dark btn-small" onclick="showPage('matches')">View All</button>
+    </div>
+    <div id="homeRecentMatches"></div>
+</section>
+
+<!-- =========================================================
+     COMPETITIONS (TOURNAMENTS, LEAGUES & LvL)
+     ========================================================= -->
+<section id="page-competitions" class="page">
+    <div class="section-head">
+        <div>
+            <h2>🏆 Competitions</h2>
+            <p>Tournaments, domestic leagues, and League vs. League wars</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-purple btn-small" onclick="openCompetitionModal('tournament')">+ Tournament</button>
+            <button class="btn btn-primary btn-small" onclick="openCompetitionModal('league')">+ League</button>
+            <button class="btn btn-cyan btn-small" onclick="openCompetitionModal('lvl')">+ League vs League</button>
+        </div>
+    </div>
+
+    <div id="competitionsList" class="comp-grid"></div>
+</section>
+
+<!-- =========================================================
+     1v1 MATCHES
+     ========================================================= -->
+<section id="page-matches" class="page">
+    <div class="section-head">
+        <div>
+            <h2>⚔️ 1v1 Matches</h2>
+            <p>Quick head-to-head fixtures & ELO tracking</p>
+        </div>
+        <button class="btn btn-primary btn-small" onclick="openModal('matchModal')">+ New 1v1</button>
+    </div>
+
+    <div class="search-box">
+        <span>🔎</span>
+        <input id="matchSearch" class="input" placeholder="Search 1v1 matches..." oninput="renderMatches()">
+    </div>
+
+    <div id="matchesList" class="match-list"></div>
+</section>
+
+<!-- =========================================================
+     RANKINGS
+     ========================================================= -->
+<section id="page-rankings" class="page">
+    <div class="section-head">
+        <div>
+            <h2>🌍 Global Rankings</h2>
+            <p>Ranked by ELO rating</p>
+        </div>
+        <button class="btn btn-primary btn-small" onclick="openModal('addPlayerModal')">+ Player</button>
+    </div>
+
+    <div class="search-box">
+        <span>🔎</span>
+        <input id="playerSearch" class="input" placeholder="Search player or league/team..." oninput="renderRankings()">
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th>OVR</th>
+                    <th>ELO</th>
+                    <th>Record</th>
+                    <th>Win Rate</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- =========================================================
+     PLAYERS
+     ========================================================= -->
+<section id="page-players" class="page">
+    <div class="section-head">
+        <div>
+            <h2>👥 Players</h2>
+            <p>Manage roster & league/clan tags</p>
+        </div>
+        <button class="btn btn-primary btn-small" onclick="openModal('addPlayerModal')">+ Add Player</button>
+    </div>
+
+    <div class="search-box">
+        <span>🔎</span>
+        <input id="playersSearch" class="input" placeholder="Search players..." oninput="renderPlayers()">
+    </div>
+
+    <div id="playersList" class="player-list"></div>
+</section>
+
+<!-- =========================================================
+     SETTINGS
+     ========================================================= -->
+<section id="page-settings" class="page">
+    <div class="section-head">
+        <div>
+            <h2>⚙️ Settings & Backup</h2>
+            <p>Export, restore, or clear local Matchline data</p>
+        </div>
+    </div>
+
+    <div class="settings-list">
+        <div class="setting">
+            <div>
+                <strong>Export Backup (.json)</strong>
+                <p>Download all players, competitions, and matches.</p>
+            </div>
+            <button class="btn btn-primary btn-small" onclick="exportData()">Export</button>
+        </div>
+
+        <div class="setting">
+            <div>
+                <strong>Import Backup (.json)</strong>
+                <p>Restore a previously exported Matchline backup file.</p>
+            </div>
+            <button class="btn btn-dark btn-small" onclick="document.getElementById('importFile').click()">Import</button>
+        </div>
+
+        <div class="setting">
+            <div>
+                <strong>Reset Matchline</strong>
+                <p>Permanently wipe local data on this device.</p>
+            </div>
+            <button class="btn btn-danger btn-small" onclick="resetEverything()">Reset</button>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+        <strong>MATCHLINE</strong>
+        <p style="color:var(--muted);font-size:.75rem;line-height:1.7;margin-top:6px;">
+            Created by <strong>Sibonelo Innocent Kheswa</strong>. Runs locally in your browser across phones, tablets, laptops, and TVs with zero external servers required.
+        </p>
+    </div>
+</section>
+
+<footer class="site-credit">
+    Matchline • Created by Sibonelo Innocent Kheswa
+</footer>
+
+</main>
+
+<!-- =========================================================
+     BOTTOM NAVIGATION
+     ========================================================= -->
+<nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home" onclick="showPage('home')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" data-page="competitions" onclick="showPage('competitions')">
+        <span class="nav-icon">🏆</span>
+        <span class="nav-label">Cups & Leagues</span>
+    </button>
+    <button class="nav-btn" data-page="matches" onclick="showPage('matches')">
+        <span class="nav-icon">⚔️</span>
+        <span class="nav-label">1v1</span>
+    </button>
+    <button class="nav-btn" data-page="rankings" onclick="showPage('rankings')">
+        <span class="nav-icon">🌍</span>
+        <span class="nav-label">Rankings</span>
+    </button>
+    <button class="nav-btn" data-page="players" onclick="showPage('players')">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Players</span>
+    </button>
+    <button class="nav-btn" data-page="settings" onclick="showPage('settings')">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">More</span>
+    </button>
+</nav>
+
+<!-- =========================================================
+     ADD PLAYER MODAL
+     ========================================================= -->
+<div id="addPlayerModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>👤 Add Player</h3>
+            <button class="close" onclick="closeModal('addPlayerModal')">×</button>
+        </div>
+        <form id="addPlayerForm">
+            <div class="form-group">
+                <label class="form-label">In-Game Username</label>
+                <input id="newPlayerName" class="input" placeholder="Enter player username" maxlength="25" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">OVR</label>
+                    <input id="newPlayerOVR" class="input" type="number" min="1" max="200" value="105" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Starting ELO</label>
+                    <input id="newPlayerELO" class="input" type="number" min="100" max="5000" value="1000" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">League / Clan (optional)</label>
+                <input id="newPlayerClan" class="input" placeholder="e.g. Royal Outlaws" maxlength="30">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-dark" onclick="closeModal('addPlayerModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Player</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     EDIT PLAYER MODAL
+     ========================================================= -->
+<div id="editPlayerModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>✏️ Edit Player</h3>
+            <button class="close" onclick="closeModal('editPlayerModal')">×</button>
+        </div>
+        <form id="editPlayerForm">
+            <input type="hidden" id="editPlayerId">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input id="editPlayerName" class="input" maxlength="25" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">OVR</label>
+                    <input id="editPlayerOVR" class="input" type="number" min="1" max="200" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">League / Clan</label>
+                    <input id="editPlayerClan" class="input" maxlength="30">
+                </div>
+            </div>
+            <div class="modal-actions" style="justify-content:space-between;">
+                <button type="button" class="btn btn-danger btn-small" onclick="deletePlayerFromEdit()">Delete</button>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-dark" onclick="closeModal('editPlayerModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     NEW 1v1 MATCH MODAL
+     ========================================================= -->
+<div id="matchModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>⚔️ Create 1v1 Match</h3>
+            <button class="close" onclick="closeModal('matchModal')">×</button>
+        </div>
+        <form id="matchForm">
+            <div class="form-group">
+                <label class="form-label">Player 1</label>
+                <select id="matchPlayer1" class="select" required></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Player 2</label>
+                <select id="matchPlayer2" class="select" required></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Match Type</label>
+                <select id="matchType" class="select">
+                    <option value="Ranked">Ranked (Updates ELO)</option>
+                    <option value="Friendly">Friendly (No ELO Change)</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-dark" onclick="closeModal('matchModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     MODE-FIRST COMPETITION CREATOR MODAL
+     ========================================================= -->
+<div id="competitionModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="compModalTitle">🏆 Create Competition</h3>
+            <button class="close" onclick="closeModal('competitionModal')">×</button>
+        </div>
+
+        <div class="mode-pills">
+            <div class="mode-pill active" data-mode="tournament" onclick="selectCompMode('tournament')">
+                <strong>Tournament</strong>
+                <small>Groups / KO</small>
+            </div>
+            <div class="mode-pill" data-mode="league" onclick="selectCompMode('league')">
+                <strong>League</strong>
+                <small>1 or 2 Legs</small>
+            </div>
+            <div class="mode-pill" data-mode="lvl" onclick="selectCompMode('lvl')">
+                <strong>League vs League</strong>
+                <small>4v4 – 20v20 H2H</small>
+            </div>
+        </div>
+
+        <form id="competitionForm">
+            <input type="hidden" id="compMode" value="tournament">
+
+            <div class="form-group">
+                <label class="form-label">Competition Name</label>
+                <input id="compName" class="input" placeholder="e.g. Matchline Cup or Weekend War" maxlength="50" required>
+            </div>
+
+            <!-- TOURNAMENT OPTIONS -->
+            <div id="optsTournament">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Stage Format</label>
+                        <select id="tournStageMode" class="select">
+                            <option value="groups_ko">Group Stage + Knockouts</option>
+                            <option value="straight_ko">Straight Knockout</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tie Rule</label>
+                        <input class="input" value="2-Leg Ties • 1-Leg Final" disabled>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Select Players (min 4 for Groups, min 2 for KO)</label>
+                    <div id="tournPlayerList" class="participant-selector"></div>
+                </div>
+            </div>
+
+            <!-- DOMESTIC LEAGUE OPTIONS -->
+            <div id="optsLeague" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">League Legs</label>
+                    <select id="leagueLegs" class="select">
+                        <option value="2">Two Legs (Home & Away — 2x)</option>
+                        <option value="1">One Leg (Single Round-Robin — 1x)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Select League Players (at least 2)</label>
+                    <div id="leaguePlayerList" class="participant-selector"></div>
+                </div>
+            </div>
+
+            <!-- LEAGUE VS LEAGUE OPTIONS -->
+            <div id="optsLvl" class="hidden">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">League A Name</label>
+                        <input id="lvlSideAName" class="input" placeholder="e.g. Maverick Ballers" maxlength="25">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">League B Name</label>
+                        <input id="lvlSideBName" class="input" placeholder="e.g. Royal Outlaws" maxlength="25">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Squad Size per Side (4v4 up to 20v20)</label>
+                    <select id="lvlSquadSize" class="select" onchange="renderLvlSelectors()"></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" id="lvlLabelA">League A Lineup</label>
+                        <div id="lvlSideASelect" class="participant-selector" style="max-height:160px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" id="lvlLabelB">League B Lineup</label>
+                        <div id="lvlSideBSelect" class="participant-selector" style="max-height:160px;"></div>
+                    </div>
+                </div>
+                <p style="color:var(--muted);font-size:.7rem;">
+                    Cross-league H2H pairing: League A members only play League B members—never teammates.
+                </p>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-dark" onclick="closeModal('competitionModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     COMPETITION VIEWER MODAL (TABLES, BRACKETS, POST MODE)
+     ========================================================= -->
+<div id="compViewModal" class="modal modal-wide">
+    <div class="modal-box" id="compViewBox">
+        <div class="modal-head">
+            <h3 id="compViewTitle">Competition</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn-dark btn-small" onclick="togglePostMode()">📸 Post View</button>
+                <button type="button" class="btn btn-primary btn-small" onclick="copyCompetitionSummary()">📋 Copy</button>
+                <button type="button" class="close" onclick="closeModal('compViewModal')">×</button>
+            </div>
+        </div>
+        <div id="compViewBody"></div>
+        <div class="post-footer-credit">Matchline • Created by Sibonelo Innocent Kheswa</div>
+    </div>
+</div>
+
+<!-- =========================================================
+     SCORE SUBMISSION MODAL (1v1 & COMPETITION MATCHES)
+     ========================================================= -->
+<div id="scoreModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="scoreModalTitle">🏁 Submit Score</h3>
+            <button class="close" onclick="closeModal('scoreModal')">×</button>
+        </div>
+        <div id="scoreMatchLabel" style="text-align:center;font-weight:800;color:#93c5fd;margin-bottom:14px;"></div>
+        <form id="scoreForm">
+            <input type="hidden" id="scoreContextType">
+            <input type="hidden" id="scoreCompId">
+            <input type="hidden" id="scoreMatchId">
+            <input type="hidden" id="scoreLegIndex">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" id="scoreHomeLabel">Home / Player 1</label>
+                    <input id="scoreHomeInput" class="input" type="number" min="0" max="99" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" id="scoreAwayLabel">Away / Player 2</label>
+                    <input id="scoreAwayInput" class="input" type="number" min="0" max="99" value="0" required>
+                </div>
+            </div>
+
+            <p id="scoreRuleHint" style="color:var(--muted);font-size:.72rem;margin-bottom:8px;"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-dark" onclick="closeModal('scoreModal')">Cancel</button>
+                <button type="submit" class="btn btn-success">Save Score</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   MATCHLINE ENGINE
+   Created by Sibonelo Innocent Kheswa
+   ========================================================= */
+
+const STORAGE_KEY = "MATCHLINE_V1_DATA";
+let activeViewCompId = null;
+let activeSubtab = "overview";
+let postViewEnabled = false;
+
+function createDatabase(){
+    return {
+        version: "1.0",
+        platform: "Matchline",
+        creator: "Sibonelo Innocent Kheswa",
+        players: [],
+        matches: [],
+        competitions: [],
+        settings: { eloK: 32, startingElo: 1000 }
+    };
+}
+
+function getDB(){
+    try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw){
+            const fresh = createDatabase();
+            saveDB(fresh);
+            return fresh;
+        }
+        const data = JSON.parse(raw);
+        if(!Array.isArray(data.players)) data.players = [];
+        if(!Array.isArray(data.matches)) data.matches = [];
+        if(!Array.isArray(data.competitions)) data.competitions = [];
+        if(!data.settings) data.settings = { eloK: 32, startingElo: 1000 };
+        return data;
+    }catch(e){
+        const fresh = createDatabase();
+        saveDB(fresh);
+        return fresh;
+    }
+}
+
+function saveDB(data){
+    try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }catch(e){
+        toast("Could not save data on this browser.", "error");
+    }
+}
+
+function uid(prefix){
+    return prefix + "_" + Date.now() + "_" + Math.random().toString(36).substring(2,8);
+}
+
+function escapeHTML(val){
+    return String(val ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+let toastTimer;
+function toast(message, type="success"){
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.className = "";
+    el.id = "toast";
+    el.classList.add("show", type);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+
+/* =========================================================
+   NAVIGATION & MODALS
+   ========================================================= */
+
+function showPage(page){
+    document.querySelectorAll(".page").forEach(s=>s.classList.remove("active"));
+    const target = document.getElementById("page-"+page);
+    if(target) target.classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(b=>{
+        b.classList.toggle("active", b.dataset.page===page);
+    });
+
+    window.scrollTo({top:0, behavior:"smooth"});
+    renderAll();
+}
+
+function openModal(id, refreshSelectors=false){
+    if(refreshSelectors) populateSelects();
+    const m = document.getElementById(id);
+    if(m) m.classList.add("show");
+}
+
+function closeModal(id){
+    const m = document.getElementById(id);
+    if(m) m.classList.remove("show");
+    if(id === "compViewModal"){
+        postViewEnabled = false;
+        document.getElementById("compViewBox").classList.remove("post-mode");
+    }
+}
+
+document.addEventListener("click", e=>{
+    if(e.target.classList.contains("modal")){
+        e.target.classList.remove("show");
+        if(e.target.id === "compViewModal"){
+            postViewEnabled = false;
+            document.getElementById("compViewBox").classList.remove("post-mode");
+        }
+    }
+});
+
+document.addEventListener("keydown", e=>{
+    if(e.key === "Escape"){
+        document.querySelectorAll(".modal.show").forEach(m=>{
+            m.classList.remove("show");
+            if(m.id === "compViewModal"){
+                postViewEnabled = false;
+                document.getElementById("compViewBox").classList.remove("post-mode");
+            }
+        });
+    }
+});
+
+/* =========================================================
+   ELO & PLAYER HELPERS
+   ========================================================= */
+
+function expectedScore(rA, rB){
+    return 1 / (1 + Math.pow(10, (rB - rA) / 400));
+}
+
+function calculateElo(rA, rB, score){
+    const k = Number(getDB().settings.eloK) || 32;
+    return Math.max(0, Math.round(rA + k * (score - expectedScore(rA, rB))));
+}
+
+function findPlayer(id){
+    return getDB().players.find(p=>p.id===id);
+}
+
+function playerName(id){
+    const p = findPlayer(id);
+    return p ? p.username : "Unknown";
+}
+
+function initials(name){
+    const parts = String(name || "?").trim().split(/\s+/);
+    if(parts.length === 1) return parts[0].substring(0,2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function shuffle(arr){
+    for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function formatDate(iso){
+    if(!iso) return "";
+    try{
+        return new Date(iso).toLocaleDateString(undefined, {day:"2-digit", month:"short", year:"numeric"});
+    }catch(e){ return ""; }
+}
+
+/* =========================================================
+   PLAYER CRUD
+   ========================================================= */
+
+document.getElementById("addPlayerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const name = document.getElementById("newPlayerName").value.trim();
+    const ovr = Math.min(200, Math.max(1, Number(document.getElementById("newPlayerOVR").value) || 100));
+    const elo = Math.min(5000, Math.max(100, Number(document.getElementById("newPlayerELO").value) || 1000));
+    const clan = document.getElementById("newPlayerClan").value.trim() || "Free Agent";
+
+    if(!name) return toast("Enter a username.", "error");
+
+    const db = getDB();
+    if(db.players.some(p=>p.username.toLowerCase() === name.toLowerCase())){
+        return toast("Username already exists.", "error");
+    }
+
+    db.players.push({
+        id: uid("PLR"),
+        username: name,
+        ovr, elo,
+        wins: 0, draws: 0, losses: 0,
+        clan,
+        createdAt: new Date().toISOString()
+    });
+
+    saveDB(db);
+    this.reset();
+    closeModal("addPlayerModal");
+    populateSelects();
+    renderAll();
+    toast("Player added.");
+});
+
+function editPlayer(id){
+    const p = findPlayer(id);
+    if(!p) return;
+    document.getElementById("editPlayerId").value = p.id;
+    document.getElementById("editPlayerName").value = p.username;
+    document.getElementById("editPlayerOVR").value = p.ovr;
+    document.getElementById("editPlayerClan").value = p.clan === "Free Agent" ? "" : p.clan;
+    openModal("editPlayerModal", false);
+}
+
+document.getElementById("editPlayerForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const id = document.getElementById("editPlayerId").value;
+    const name = document.getElementById("editPlayerName").value.trim();
+    if(!name) return toast("Username required.", "error");
+
+    const db = getDB();
+    const p = db.players.find(x=>x.id===id);
+    if(!p) return;
+
+    if(db.players.some(x=>x.id!==id && x.username.toLowerCase()===name.toLowerCase())){
+        return toast("Username already taken.", "error");
+    }
+
+    p.username = name;
+    p.ovr = Math.min(200, Math.max(1, Number(document.getElementById("editPlayerOVR").value) || 100));
+    p.clan = document.getElementById("editPlayerClan").value.trim() || "Free Agent";
+
+    saveDB(db);
+    closeModal("editPlayerModal");
+    populateSelects();
+    renderAll();
+    toast("Player updated.");
+});
+
+function deletePlayerFromEdit(){
+    const id = document.getElementById("editPlayerId").value;
+    const db = getDB();
+    const used = db.matches.some(m=>m.player1===id || m.player2===id) ||
+                 db.competitions.some(c=>(c.participants||[]).includes(id) ||
+                                        (c.sideA||[]).includes(id) ||
+                                        (c.sideB||[]).includes(id));
+    if(used){
+        return toast("Cannot delete: player has match or competition history.", "error");
+    }
+    if(!confirm("Remove this player permanently?")) return;
+    db.players = db.players.filter(p=>p.id!==id);
+    saveDB(db);
+    closeModal("editPlayerModal");
+    populateSelects();
+    renderAll();
+    toast("Player deleted.");
+}
+
+/* =========================================================
+   1v1 MATCHES
+   ========================================================= */
+
+document.getElementById("matchForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const p1 = document.getElementById("matchPlayer1").value;
+    const p2 = document.getElementById("matchPlayer2").value;
+    const type = document.getElementById("matchType").value;
+
+    if(!p1 || !p2) return toast("Select two players.", "error");
+    if(p1 === p2) return toast("A player cannot play themselves.", "error");
+
+    const db = getDB();
+    db.matches.unshift({
+        id: uid("M1V1"),
+        player1: p1,
+        player2: p2,
+        type,
+        status: "pending",
+        score1: null,
+        score2: null,
+        eloChange1: 0,
+        eloChange2: 0,
+        winner: null,
+        createdAt: new Date().toISOString()
+    });
+    saveDB(db);
+    closeModal("matchModal");
+    renderAll();
+    toast("1v1 match created.");
+});
+
+function delete1v1Match(id){
+    if(!confirm("Delete this 1v1 match?")) return;
+    const db = getDB();
+    db.matches = db.matches.filter(m=>m.id!==id);
+    saveDB(db);
+    renderAll();
+    toast("Match deleted.");
+}
+
+function copy1v1Result(id){
+    const m = getDB().matches.find(x=>x.id===id);
+    if(!m || m.status !== "completed") return;
+    const n1 = playerName(m.player1);
+    const n2 = playerName(m.player2);
+    let text = `⚽ MATCHLINE (${m.type.toUpperCase()})\n⚔️ ${n1} ${m.score1} - ${m.score2} ${n2}`;
+    if(m.type === "Ranked"){
+        const d1 = m.eloChange1 >= 0 ? "+"+m.eloChange1 : m.eloChange1;
+        const d2 = m.eloChange2 >= 0 ? "+"+m.eloChange2 : m.eloChange2;
+        text += `\n📊 ELO: ${n1} (${d1}) | ${n2} (${d2})`;
+    }
+    text += `\n— Matchline by Sibonelo Innocent Kheswa`;
+    navigator.clipboard?.writeText(text).then(()=>toast("Copied match result!")).catch(()=>toast("Copy failed.", "error"));
+}
+
+/* =========================================================
+   MODE-FIRST COMPETITION CREATOR
+   ========================================================= */
+
+function initLvlSizes(){
+    const sel = document.getElementById("lvlSquadSize");
+    if(sel.options.length) return;
+    for(let n = 4; n <= 20; n++){
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = `${n}v${n} (${n} per side)`;
+        if(n === 5) opt.selected = true;
+        sel.appendChild(opt);
+    }
+}
+
+function openCompetitionModal(mode="tournament"){
+    initLvlSizes();
+    selectCompMode(mode);
+    openModal("competitionModal", false);
+}
+
+function selectCompMode(mode){
+    document.getElementById("compMode").value = mode;
+    document.querySelectorAll(".mode-pill").forEach(el=>{
+        el.classList.toggle("active", el.dataset.mode === mode);
+    });
+    const titles = {
+        tournament: "🏆 Create Tournament",
+        league: "📋 Create League Phase",
+        lvl: "🔥 Create League vs League"
+    };
+    document.getElementById("compModalTitle").textContent = titles[mode] || "Create Competition";
+    document.getElementById("optsTournament").classList.toggle("hidden", mode !== "tournament");
+    document.getElementById("optsLeague").classList.toggle("hidden", mode !== "league");
+    document.getElementById("optsLvl").classList.toggle("hidden", mode !== "lvl");
+}
+
+function renderPlayerCheckboxes(containerId, inputName){
+    const box = document.getElementById(containerId);
+    const players = getDB().players;
+    if(!players.length){
+        box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:.75rem;">Add players first in the Players tab.</div>`;
+        return;
+    }
+    box.innerHTML = players.map(p=>`
+        <label class="participant-option">
+            <input type="checkbox" name="${inputName}" value="${p.id}">
+            <span>
+                <strong>${escapeHTML(p.username)}</strong>
+                <small style="color:var(--muted);"> • OVR ${p.ovr} • ${escapeHTML(p.clan)}</small>
+            </span>
+        </label>
+    `).join("");
+}
+
+function renderLvlSelectors(){
+    const size = Number(document.getElementById("lvlSquadSize").value) || 5;
+    document.getElementById("lvlLabelA").textContent = `League A (${size} players)`;
+    document.getElementById("lvlLabelB").textContent = `League B (${size} players)`;
+    renderPlayerCheckboxes("lvlSideASelect", "lvlA");
+    renderPlayerCheckboxes("lvlSideBSelect", "lvlB");
+}
+
+function generateRoundRobinPairings(ids, legs=1){
+    const list = [...ids];
+    if(list.length % 2 === 1) list.push(null);
+    const n = list.length;
+    const roundsPerLeg = n - 1;
+    const half = n / 2;
+    const fixtures = [];
+
+    let arr = [...list];
+    for(let r = 0; r < roundsPerLeg; r++){
+        for(let i = 0; i < half; i++){
+            const a = arr[i];
+            const b = arr[n - 1 - i];
+            if(a && b){
+                const homeFirst = (r + i) % 2 === 0;
+                fixtures.push({
+                    id: uid("LFIX"),
+                    matchday: r + 1,
+                    leg: 1,
+                    home: homeFirst ? a : b,
+                    away: homeFirst ? b : a,
+                    homeScore: null,
+                    awayScore: null,
+                    status: "pending"
+                });
+            }
+        }
+        const fixed = arr[0];
+        const rest = arr.slice(1);
+        rest.unshift(rest.pop());
+        arr = [fixed, ...rest];
+    }
+
+    if(legs === 2){
+        for(let r = 0; r < roundsPerLeg; r++){
+            for(let i = 0; i < half; i++){
+                const a = arr[i];
+                const b = arr[n - 1 - i];
+                if(a && b){
+                    const homeFirst = (r + i) % 2 === 0;
+                    fixtures.push({
+                        id: uid("LFIX"),
+                        matchday: roundsPerLeg + r + 1,
+                        leg: 2,
+                        home: homeFirst ? b : a,
+                        away: homeFirst ? a : b,
+                        homeScore: null,
+                        awayScore: null,
+                        status: "pending"
+                    });
+                }
+            }
+            const fixed = arr[0];
+            const rest = arr.slice(1);
+            rest.unshift(rest.pop());
+            arr = [fixed, ...rest];
+        }
+    }
+
+    return fixtures;
+}
+
+function createTwoLegTie(roundName, roundNum, p1, p2, isFinal=false){
+    const isBye = p1 && !p2;
+    const legsCount = isFinal ? 1 : 2;
+    const legs = [];
+    for(let l = 1; l <= legsCount; l++){
+        legs.push({
+            leg: l,
+            home: l === 1 ? p1 : p2,
+            away: l === 1 ? p2 : p1,
+            homeScore: null,
+            awayScore: null,
+            status: isBye ? "bye" : "pending"
+        });
+    }
+    return {
+        id: uid("TIE"),
+        round: roundNum,
+        roundName,
+        isFinal,
+        player1: p1,
+        player2: p2,
+        legs,
+        winner: isBye ? p1 : null,
+        status: isBye ? "bye" : "pending"
+    };
+}
+
+function nextPowerOfTwo(n){
+    let p = 1;
+    while(p < n) p *= 2;
+    return p;
+}
+
+document.getElementById("competitionForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const mode = document.getElementById("compMode").value;
+    const name = document.getElementById("compName").value.trim();
+    if(!name) return toast("Enter a competition name.", "error");
+
+    const db = getDB();
+
+    if(mode === "tournament"){
+        const stageMode = document.getElementById("tournStageMode").value;
+        const selected = [...document.querySelectorAll('input[name="tournP"]:checked')].map(i=>i.value);
+
+        if(stageMode === "groups_ko" && selected.length < 4){
+            return toast("Select at least 4 players for Group Stage + Knockouts.", "error");
+        }
+        if(stageMode === "straight_ko" && selected.length < 2){
+            return toast("Select at least 2 players for a Knockout tournament.", "error");
+        }
+        if(selected.length > 64){
+            return toast("Maximum 64 players supported.", "error");
+        }
+
+        const shuffled = shuffle([...selected]);
+        const comp = {
+            id: uid("COMP"),
+            mode: "tournament",
+            stageMode,
+            name,
+            participants: shuffled,
+            groups: [],
+            groupMatches: [],
+            knockoutTies: [],
+            champion: null,
+            status: "active",
+            createdAt: new Date().toISOString()
+        };
+
+        if(stageMode === "groups_ko"){
+            const groupCount = shuffled.length >= 8 ? Math.min(8, Math.floor(shuffled.length / 2)) : 2;
+            const buckets = Array.from({length: groupCount}, (_, idx)=>({
+                id: "GRP_" + idx,
+                name: "Group " + String.fromCharCode(65 + idx),
+                players: []
+            }));
+            shuffled.forEach((pid, i)=>buckets[i % groupCount].players.push(pid));
+            comp.groups = buckets;
+
+            buckets.forEach(g=>{
+                const pairs = generateRoundRobinPairings(g.players, 2);
+                pairs.forEach(fx=>{
+                    comp.groupMatches.push({
+                        ...fx,
+                        groupId: g.id,
+                        groupName: g.name
+                    });
+                });
+            });
+        }else{
+            const size = nextPowerOfTwo(shuffled.length);
+            const padded = [...shuffled];
+            while(padded.length < size) padded.push(null);
+            for(let i = 0; i < padded.length; i += 2){
+                const isFinalRound = padded.length === 2;
+                comp.knockoutTies.push(
+                    createTwoLegTie(isFinalRound ? "Final" : "Round 1", 1, padded[i], padded[i+1], isFinalRound)
+                );
+            }
+            advanceTournamentKnockouts(comp);
+        }
+
+        db.competitions.unshift(comp);
+        saveDB(db);
+        this.reset();
+        populateSelects();
+        selectCompMode(mode);
+        closeModal("competitionModal");
+        renderAll();
+        toast("Tournament created.");
+        return;
+    }
+
+    if(mode === "league"){
+        const legs = Number(document.getElementById("leagueLegs").value) || 2;
+        const selected = [...document.querySelectorAll('input[name="leagueP"]:checked')].map(i=>i.value);
+        if(selected.length < 2) return toast("Select at least 2 players for a league.", "error");
+
+        const comp = {
+            id: uid("COMP"),
+            mode: "league",
+            legs,
+            name,
+            participants: selected,
+            fixtures: generateRoundRobinPairings(shuffle([...selected]), legs),
+            champion: null,
+            status: "active",
+            createdAt: new Date().toISOString()
+        };
+
+        db.competitions.unshift(comp);
+        saveDB(db);
+        this.reset();
+        populateSelects();
+        selectCompMode(mode);
+        closeModal("competitionModal");
+        renderAll();
+        toast("League created.");
+        return;
+    }
+
+    if(mode === "lvl"){
+        const size = Number(document.getElementById("lvlSquadSize").value) || 5;
+        const sideAName = document.getElementById("lvlSideAName").value.trim() || "League A";
+        const sideBName = document.getElementById("lvlSideBName").value.trim() || "League B";
+        const sideA = [...document.querySelectorAll('input[name="lvlA"]:checked')].map(i=>i.value);
+        const sideB = [...document.querySelectorAll('input[name="lvlB"]:checked')].map(i=>i.value);
+
+        if(sideA.length !== size || sideB.length !== size){
+            return toast(`Select exactly ${size} players for League A and ${size} for League B.`, "error");
+        }
+        if(sideA.some(id=>sideB.includes(id))){
+            return toast("A player cannot be on both sides in League vs League.", "error");
+        }
+
+        const shuffledB = shuffle([...sideB]);
+        const fixtures = sideA.map((aId, idx)=>({
+            id: uid("LVL"),
+            matchNum: idx + 1,
+            playerA: aId,
+            playerB: shuffledB[idx],
+            scoreA: null,
+            scoreB: null,
+            status: "pending"
+        }));
+
+        db.competitions.unshift({
+            id: uid("COMP"),
+            mode: "lvl",
+            name,
+            squadSize: size,
+            sideAName,
+            sideBName,
+            sideA,
+            sideB,
+            participants: [...sideA, ...sideB],
+            fixtures,
+            winnerSide: null,
+            status: "active",
+            createdAt: new Date().toISOString()
+        });
+
+        saveDB(db);
+        this.reset();
+        populateSelects();
+        selectCompMode(mode);
+        closeModal("competitionModal");
+        renderAll();
+        toast(`${size}v${size} League vs League created.`);
+    }
+});
+
+/* =========================================================
+   STANDINGS & ADVANCEMENT ENGINE
+   ========================================================= */
+
+function computeTable(playerIds, matches){
+    const map = {};
+    playerIds.forEach(id=>{
+        map[id] = { id, p:0, w:0, d:0, l:0, gf:0, ga:0, gd:0, pts:0 };
+    });
+
+    matches.forEach(m=>{
+        if(m.status !== "completed") return;
+        const a = map[m.home];
+        const b = map[m.away];
+        if(!a || !b) return;
+
+        a.p++; b.p++;
+        a.gf += m.homeScore; a.ga += m.awayScore;
+        b.gf += m.awayScore; b.ga += m.homeScore;
+
+        if(m.homeScore > m.awayScore){
+            a.w++; a.pts += 3;
+            b.l++;
+        }else if(m.awayScore > m.homeScore){
+            b.w++; b.pts += 3;
+            a.l++;
+        }else{
+            a.d++; b.d++;
+            a.pts += 1; b.pts += 1;
+        }
+    });
+
+    Object.values(map).forEach(r=>r.gd = r.gf - r.ga);
+
+    return Object.values(map).sort((x,y)=>{
+        if(y.pts !== x.pts) return y.pts - x.pts;
+        if(y.gd !== x.gd) return y.gd - x.gd;
+        if(y.gf !== x.gf) return y.gf - x.gf;
+        return playerName(x.id).localeCompare(playerName(y.id));
+    });
+}
+
+function checkGroupStageCompletion(comp){
+    if(comp.mode !== "tournament" || comp.stageMode !== "groups_ko") return;
+    if(comp.knockoutTies.length > 0) return;
+
+    const allDone = comp.groupMatches.every(m=>m.status === "completed");
+    if(!allDone) return;
+
+    const qualifiers = [];
+    comp.groups.forEach(g=>{
+        const table = computeTable(g.players, comp.groupMatches.filter(m=>m.groupId===g.id));
+        if(table[0]) qualifiers.push(table[0].id);
+        if(table[1]) qualifiers.push(table[1].id);
+    });
+
+    const size = nextPowerOfTwo(qualifiers.length);
+    const slots = [...qualifiers];
+    while(slots.length < size) slots.push(null);
+
+    const roundName = size === 2 ? "Final" : size === 4 ? "Semi-Finals" : size === 8 ? "Quarter-Finals" : "Knockout Round 1";
+
+    for(let i = 0; i < slots.length; i += 2){
+        comp.knockoutTies.push(
+            createTwoLegTie(roundName, 1, slots[i], slots[i+1], size === 2)
+        );
+    }
+
+    advanceTournamentKnockouts(comp);
+}
+
+function evaluateTieWinner(tie){
+    if(!tie.player1 && !tie.player2) return null;
+    if(tie.player1 && !tie.player2) return tie.player1;
+    if(!tie.player1 && tie.player2) return tie.player2;
+
+    let agg1 = 0, agg2 = 0;
+    tie.legs.forEach(l=>{
+        if(l.status !== "completed") return;
+        if(l.home === tie.player1){ agg1 += l.homeScore; agg2 += l.awayScore; }
+        else { agg1 += l.awayScore; agg2 += l.homeScore; }
+    });
+
+    if(agg1 > agg2) return tie.player1;
+    if(agg2 > agg1) return tie.player2;
+    return null;
+}
+
+function advanceTournamentKnockouts(comp){
+    if(!comp.knockoutTies.length) return;
+
+    const maxRound = Math.max(...comp.knockoutTies.map(t=>t.round));
+    const roundTies = comp.knockoutTies.filter(t=>t.round === maxRound);
+
+    const allResolved = roundTies.every(t=>t.status === "completed" || t.status === "bye");
+    if(!allResolved) return;
+
+    const winners = roundTies.map(t=>t.winner).filter(Boolean);
+    if(winners.length === 1){
+        comp.champion = winners[0];
+        comp.status = "completed";
+        return;
+    }
+
+    const nextRound = maxRound + 1;
+    const isFinal = winners.length === 2;
+    const rName = isFinal ? "Final" : winners.length === 4 ? "Semi-Finals" : winners.length === 8 ? "Quarter-Finals" : "Round " + nextRound;
+
+    for(let i = 0; i < winners.length; i += 2){
+        comp.knockoutTies.push(
+            createTwoLegTie(rName, nextRound, winners[i] || null, winners[i+1] || null, isFinal)
+        );
+    }
+}
+
+/* =========================================================
+   UNIFIED SCORE SUBMISSION (SAFE VALIDATION BEFORE MUTATION)
+   ========================================================= */
+
+function openScoreModal(ctxType, compId, matchId, legIndex=0){
+    const db = getDB();
+    document.getElementById("scoreContextType").value = ctxType;
+    document.getElementById("scoreCompId").value = compId || "";
+    document.getElementById("scoreMatchId").value = matchId;
+    document.getElementById("scoreLegIndex").value = legIndex;
+    document.getElementById("scoreHomeInput").value = "0";
+    document.getElementById("scoreAwayInput").value = "0";
+
+    const hint = document.getElementById("scoreRuleHint");
+    hint.textContent = "";
+
+    if(ctxType === "1v1"){
+        const m = db.matches.find(x=>x.id===matchId);
+        if(!m) return;
+        const n1 = playerName(m.player1), n2 = playerName(m.player2);
+        document.getElementById("scoreModalTitle").textContent = "🏁 1v1 Match Result";
+        document.getElementById("scoreMatchLabel").textContent = `${n1} vs ${n2}`;
+        document.getElementById("scoreHomeLabel").textContent = n1;
+        document.getElementById("scoreAwayLabel").textContent = n2;
+        hint.textContent = m.type === "Ranked" ? "Ranked match: ELO ratings update automatically." : "Friendly match: no ELO change.";
+    }else{
+        const comp = db.competitions.find(x=>x.id===compId);
+        if(!comp) return;
+
+        if(comp.mode === "league"){
+            const fx = comp.fixtures.find(x=>x.id===matchId);
+            if(!fx) return;
+            const h = playerName(fx.home), a = playerName(fx.away);
+            document.getElementById("scoreModalTitle").textContent = `📋 Matchday ${fx.matchday} (Leg ${fx.leg})`;
+            document.getElementById("scoreMatchLabel").textContent = `${h} vs ${a}`;
+            document.getElementById("scoreHomeLabel").textContent = h;
+            document.getElementById("scoreAwayLabel").textContent = a;
+        }else if(comp.mode === "lvl"){
+            const fx = comp.fixtures.find(x=>x.id===matchId);
+            if(!fx) return;
+            const a = playerName(fx.playerA), b = playerName(fx.playerB);
+            document.getElementById("scoreModalTitle").textContent = `🔥 H2H #${fx.matchNum}`;
+            document.getElementById("scoreMatchLabel").textContent = `${a} (${comp.sideAName}) vs ${b} (${comp.sideBName})`;
+            document.getElementById("scoreHomeLabel").textContent = `${a} (${comp.sideAName})`;
+            document.getElementById("scoreAwayLabel").textContent = `${b} (${comp.sideBName})`;
+        }else if(comp.mode === "tournament"){
+            const gm = comp.groupMatches.find(x=>x.id===matchId);
+            if(gm){
+                const h = playerName(gm.home), a = playerName(gm.away);
+                document.getElementById("scoreModalTitle").textContent = `🏆 ${gm.groupName} • Leg ${gm.leg}`;
+                document.getElementById("scoreMatchLabel").textContent = `${h} vs ${a}`;
+                document.getElementById("scoreHomeLabel").textContent = h;
+                document.getElementById("scoreAwayLabel").textContent = a;
+            }else{
+                const tie = comp.knockoutTies.find(x=>x.id===matchId);
+                const leg = tie?.legs?.[legIndex];
+                if(!tie || !leg) return;
+                const h = playerName(leg.home), a = playerName(leg.away);
+                document.getElementById("scoreModalTitle").textContent = `🏆 ${tie.roundName} • Leg ${leg.leg}`;
+                document.getElementById("scoreMatchLabel").textContent = `${h} vs ${a}`;
+                document.getElementById("scoreHomeLabel").textContent = h;
+                document.getElementById("scoreAwayLabel").textContent = a;
+                if(leg.leg === tie.legs.length){
+                    hint.textContent = "Deciding leg: aggregate cannot finish tied—enter a winning score if overall tie is level.";
+                }
+            }
+        }
+    }
+
+    openModal("scoreModal", false);
+}
+
+function applyPlayerStats(db, id1, id2, s1, s2, updateElo){
+    const p1 = db.players.find(p=>p.id===id1);
+    const p2 = db.players.find(p=>p.id===id2);
+    if(!p1 || !p2) return { d1:0, d2:0 };
+
+    const old1 = p1.elo, old2 = p2.elo;
+    let res1, res2;
+    if(s1 > s2){ p1.wins++; p2.losses++; res1 = 1; res2 = 0; }
+    else if(s2 > s1){ p2.wins++; p1.losses++; res1 = 0; res2 = 1; }
+    else { p1.draws++; p2.draws++; res1 = .5; res2 = .5; }
+
+    if(updateElo){
+        p1.elo = calculateElo(old1, old2, res1);
+        p2.elo = calculateElo(old2, old1, res2);
+    }
+    return { d1: p1.elo - old1, d2: p2.elo - old2 };
+}
+
+document.getElementById("scoreForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const ctxType = document.getElementById("scoreContextType").value;
+    const compId = document.getElementById("scoreCompId").value;
+    const matchId = document.getElementById("scoreMatchId").value;
+    const legIndex = Number(document.getElementById("scoreLegIndex").value) || 0;
+    const s1 = Number(document.getElementById("scoreHomeInput").value);
+    const s2 = Number(document.getElementById("scoreAwayInput").value);
+
+    if(!Number.isInteger(s1) || !Number.isInteger(s2) || s1 < 0 || s2 < 0){
+        return toast("Enter valid whole-number scores.", "error");
+    }
+
+    const db = getDB();
+
+    if(ctxType === "1v1"){
+        const m = db.matches.find(x=>x.id===matchId);
+        if(!m || m.status === "completed") return;
+        m.score1 = s1;
+        m.score2 = s2;
+        m.status = "completed";
+        m.winner = s1 > s2 ? m.player1 : s2 > s1 ? m.player2 : null;
+        const deltas = applyPlayerStats(db, m.player1, m.player2, s1, s2, m.type === "Ranked");
+        m.eloChange1 = deltas.d1;
+        m.eloChange2 = deltas.d2;
+        saveDB(db);
+        closeModal("scoreModal");
+        renderAll();
+        toast("1v1 score saved.");
+        return;
+    }
+
+    const comp = db.competitions.find(x=>x.id===compId);
+    if(!comp) return;
+
+    if(comp.mode === "league"){
+        const fx = comp.fixtures.find(x=>x.id===matchId);
+        if(!fx || fx.status === "completed") return;
+        fx.homeScore = s1;
+        fx.awayScore = s2;
+        fx.status = "completed";
+        applyPlayerStats(db, fx.home, fx.away, s1, s2, true);
+
+        if(comp.fixtures.every(x=>x.status === "completed")){
+            const table = computeTable(comp.participants, comp.fixtures);
+            comp.champion = table[0]?.id || null;
+            comp.status = "completed";
+        }
+    }else if(comp.mode === "lvl"){
+        const fx = comp.fixtures.find(x=>x.id===matchId);
+        if(!fx || fx.status === "completed") return;
+        fx.scoreA = s1;
+        fx.scoreB = s2;
+        fx.status = "completed";
+        applyPlayerStats(db, fx.playerA, fx.playerB, s1, s2, true);
+
+        if(comp.fixtures.every(x=>x.status === "completed")){
+            let ptsA = 0, ptsB = 0, gfA = 0, gfB = 0;
+            comp.fixtures.forEach(x=>{
+                gfA += x.scoreA; gfB += x.scoreB;
+                if(x.scoreA > x.scoreB) ptsA += 3;
+                else if(x.scoreB > x.scoreA) ptsB += 3;
+                else { ptsA += 1; ptsB += 1; }
+            });
+            if(ptsA > ptsB || (ptsA === ptsB && gfA > gfB)) comp.winnerSide = comp.sideAName;
+            else if(ptsB > ptsA || (ptsA === ptsB && gfB > gfA)) comp.winnerSide = comp.sideBName;
+            else comp.winnerSide = "Draw";
+            comp.status = "completed";
+        }
+    }else if(comp.mode === "tournament"){
+        const gm = comp.groupMatches.find(x=>x.id===matchId);
+        if(gm){
+            if(gm.status === "completed") return;
+            gm.homeScore = s1;
+            gm.awayScore = s2;
+            gm.status = "completed";
+            applyPlayerStats(db, gm.home, gm.away, s1, s2, true);
+            checkGroupStageCompletion(comp);
+        }else{
+            const tie = comp.knockoutTies.find(x=>x.id===matchId);
+            const leg = tie?.legs?.[legIndex];
+            if(!tie || !leg || leg.status === "completed") return;
+
+            const isDecidingLeg = (legIndex === tie.legs.length - 1);
+            if(isDecidingLeg){
+                let agg1 = 0, agg2 = 0;
+                tie.legs.forEach((prev, idx)=>{
+                    if(idx === legIndex || prev.status !== "completed") return;
+                    if(prev.home === tie.player1){ agg1 += prev.homeScore; agg2 += prev.awayScore; }
+                    else { agg1 += prev.awayScore; agg2 += prev.homeScore; }
+                });
+                if(leg.home === tie.player1){ agg1 += s1; agg2 += s2; }
+                else { agg1 += s2; agg2 += s1; }
+
+                if(agg1 === agg2){
+                    return toast("Aggregate cannot finish tied—enter a winning score for this deciding leg.", "error");
+                }
+            }
+
+            leg.homeScore = s1;
+            leg.awayScore = s2;
+            leg.status = "completed";
+            applyPlayerStats(db, leg.home, leg.away, s1, s2, true);
+
+            const allDone = tie.legs.every(l=>l.status === "completed" || l.status === "bye");
+            if(allDone){
+                tie.winner = evaluateTieWinner(tie);
+                tie.status = "completed";
+                advanceTournamentKnockouts(comp);
+            }
+        }
+    }
+
+    saveDB(db);
+    closeModal("scoreModal");
+    renderAll();
+    if(activeViewCompId === comp.id) renderCompetitionViewer(comp.id);
+    toast("Result saved.");
+});
+
+/* =========================================================
+   COMPETITION VIEWER (TABLES, BRACKETS, POST MODE)
+   ========================================================= */
+
+function viewCompetition(id, tab="overview"){
+    activeViewCompId = id;
+    activeSubtab = tab;
+    renderCompetitionViewer(id);
+    openModal("compViewModal", false);
+}
+
+function togglePostMode(){
+    postViewEnabled = !postViewEnabled;
+    document.getElementById("compViewBox").classList.toggle("post-mode", postViewEnabled);
+    toast(postViewEnabled ? "Post view on (clean screenshot mode)" : "Edit controls restored");
+}
+
+function renderStandingsTableHTML(title, rows){
+    return `
+        <div class="card">
+            <div style="font-weight:900;margin-bottom:10px;color:#93c5fd;">${escapeHTML(title)}</div>
+            <div class="table-wrap">
+                <table style="min-width:460px;">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows.map((r, i)=>`
+                            <tr>
+                                <td class="rank">${i+1}</td>
+                                <td><strong>${escapeHTML(playerName(r.id))}</strong></td>
+                                <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+                                <td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? "+"+r.gd : r.gd}</td>
+                                <td><strong>${r.pts}</strong></td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+function renderCompetitionViewer(id){
+    const comp = getDB().competitions.find(c=>c.id===id);
+    if(!comp) return;
+
+    document.getElementById("compViewTitle").textContent = comp.name;
+    const body = document.getElementById("compViewBody");
+
+    if(comp.mode === "league"){
+        const tabs = [
+            { id:"overview", label:"📊 Table & Fixtures" },
+            { id:"fixtures", label:"📅 All Matchdays" }
+        ];
+        const table = computeTable(comp.participants, comp.fixtures);
+        const champBanner = comp.status === "completed" && comp.champion
+            ? `<div class="champion-banner"><small>🏆 League Champion</small><strong>${escapeHTML(playerName(comp.champion))}</strong></div>`
+            : "";
+
+        let content = renderStandingsTableHTML(`${comp.name} (${comp.legs === 2 ? "2 Legs" : "1 Leg"})`, table);
+
+        if(activeSubtab === "fixtures"){
+            const byDay = {};
+            comp.fixtures.forEach(fx=>{
+                if(!byDay[fx.matchday]) byDay[fx.matchday] = [];
+                byDay[fx.matchday].push(fx);
+            });
+            content += Object.keys(byDay).sort((a,b)=>a-b).map(day=>`
+                <div class="card" style="margin-top:12px;">
+                    <div style="font-weight:800;color:#60a5fa;margin-bottom:8px;">Matchday ${day}</div>
+                    ${byDay[day].map(fx=>`
+                        <div class="tie-row">
+                            <span>${escapeHTML(playerName(fx.home))} <strong>${fx.status==="completed" ? fx.homeScore+" - "+fx.awayScore : "vs"}</strong> ${escapeHTML(playerName(fx.away))}</span>
+                            ${fx.status === "pending"
+                                ? `<button class="btn btn-success btn-small admin-only" onclick="openScoreModal('comp','${comp.id}','${fx.id}')">Score</button>`
+                                : `<span class="badge badge-completed">Done</span>`}
+                        </div>
+                    `).join("")}
+                </div>
+            `).join("");
+        }else{
+            const nextPending = comp.fixtures.filter(f=>f.status==="pending").slice(0,6);
+            if(nextPending.length){
+                content += `
+                    <div class="card" style="margin-top:12px;">
+                        <div style="font-weight:800;margin-bottom:8px;">Upcoming Fixtures</div>
+                        ${nextPending.map(fx=>`
+                            <div class="tie-row">
+                                <span>MD${fx.matchday}: ${escapeHTML(playerName(fx.home))} vs ${escapeHTML(playerName(fx.away))}</span>
+                                <button class="btn btn-success btn-small admin-only" onclick="openScoreModal('comp','${comp.id}','${fx.id}')">Submit</button>
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+            }
+        }
+
+        body.innerHTML = `
+            ${champBanner}
+            <div class="subtabs admin-only">
+                ${tabs.map(t=>`<button class="subtab ${activeSubtab===t.id?'active':''}" onclick="viewCompetition('${comp.id}','${t.id}')">${t.label}</button>`).join("")}
+            </div>
+            ${content}
+        `;
+        return;
+    }
+
+    if(comp.mode === "lvl"){
+        let ptsA = 0, ptsB = 0, gfA = 0, gfB = 0, wA = 0, wB = 0, dr = 0;
+        comp.fixtures.forEach(fx=>{
+            if(fx.status !== "completed") return;
+            gfA += fx.scoreA; gfB += fx.scoreB;
+            if(fx.scoreA > fx.scoreB){ ptsA += 3; wA++; }
+            else if(fx.scoreB > fx.scoreA){ ptsB += 3; wB++; }
+            else { ptsA += 1; ptsB += 1; dr++; }
+        });
+
+        const banner = comp.status === "completed" && comp.winnerSide
+            ? `<div class="champion-banner"><small>🔥 War Winner</small><strong>${escapeHTML(comp.winnerSide)}</strong></div>`
+            : "";
+
+        body.innerHTML = `
+            ${banner}
+            <div class="lvl-score-grid">
+                <div>
+                    <strong>${escapeHTML(comp.sideAName)}</strong>
+                    <div class="pts">${ptsA} PTS</div>
+                    <small>${wA}W ${dr}D ${wB}L • ${gfA} GF</small>
+                </div>
+                <div style="font-weight:900;color:var(--muted);">VS</div>
+                <div>
+                    <strong>${escapeHTML(comp.sideBName)}</strong>
+                    <div class="pts">${ptsB} PTS</div>
+                    <small>${wB}W ${dr}D ${wA}L • ${gfB} GF</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="font-weight:800;margin-bottom:8px;">${comp.squadSize}v${comp.squadSize} Head-to-Head Matchups</div>
+                ${comp.fixtures.map(fx=>`
+                    <div class="tie-row">
+                        <span>
+                            #${fx.matchNum} <strong>${escapeHTML(playerName(fx.playerA))}</strong>
+                            ${fx.status === "completed" ? `<span style="color:#60a5fa;font-weight:900;margin:0 6px;">${fx.scoreA} - ${fx.scoreB}</span>` : " vs "}
+                            <strong>${escapeHTML(playerName(fx.playerB))}</strong>
+                        </span>
+                        ${fx.status === "pending"
+                            ? `<button class="btn btn-success btn-small admin-only" onclick="openScoreModal('comp','${comp.id}','${fx.id}')">Score</button>`
+                            : `<span class="badge badge-completed">Done</span>`}
+                    </div>
+                `).join("")}
+            </div>
+        `;
+        return;
+    }
+
+    /* TOURNAMENT VIEW */
+    const tabs = [];
+    if(comp.stageMode === "groups_ko"){
+        tabs.push({ id:"overview", label:"📋 Groups" });
+        tabs.push({ id:"knockout", label:"⚔️ Knockout Bracket" });
+    }else{
+        tabs.push({ id:"knockout", label:"⚔️ Knockout Bracket" });
+    }
+    const currentTab = (comp.stageMode === "straight_ko") ? "knockout" : activeSubtab;
+
+    const champBanner = comp.status === "completed" && comp.champion
+        ? `<div class="champion-banner"><small>🏆 Tournament Champion</small><strong>${escapeHTML(playerName(comp.champion))}</strong></div>`
+        : "";
+
+    let html = `
+        ${champBanner}
+        <div class="subtabs admin-only">
+            ${tabs.map(t=>`<button class="subtab ${currentTab===t.id?'active':''}" onclick="viewCompetition('${comp.id}','${t.id}')">${t.label}</button>`).join("")}
+        </div>
+    `;
+
+    if(currentTab === "overview" && comp.stageMode === "groups_ko"){
+        html += `<div class="group-grid">`;
+        comp.groups.forEach(g=>{
+            const gMatches = comp.groupMatches.filter(m=>m.groupId===g.id);
+            const table = computeTable(g.players, gMatches);
+            html += `
+                <div>
+                    ${renderStandingsTableHTML(g.name, table)}
+                    <div class="card" style="margin-top:8px;">
+                        <div style="font-size:.75rem;font-weight:800;color:var(--muted);margin-bottom:6px;">Group Fixtures</div>
+                        ${gMatches.map(m=>`
+                            <div class="tie-row" style="font-size:.75rem;">
+                                <span>L${m.leg}: ${escapeHTML(playerName(m.home))} <strong>${m.status==="completed" ? m.homeScore+"-"+m.awayScore : "vs"}</strong> ${escapeHTML(playerName(m.away))}</span>
+                                ${m.status === "pending"
+                                    ? `<button class="btn btn-success btn-small admin-only" style="padding:4px 8px;min-height:28px;" onclick="openScoreModal('comp','${comp.id}','${m.id}')">Score</button>`
+                                    : `<span style="color:#34d399;font-weight:700;">Done</span>`}
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+    }else{
+        if(!comp.knockoutTies.length){
+            html += `<div class="card empty"><strong>Knockout bracket unlocks after Group Stage</strong><p>Complete all group matches to seed the knockouts automatically.</p></div>`;
+        }else{
+            const byRound = {};
+            comp.knockoutTies.forEach(t=>{
+                if(!byRound[t.round]) byRound[t.round] = { name: t.roundName, ties: [] };
+                byRound[t.round].ties.push(t);
+            });
+
+            html += `<div class="bracket">`;
+            Object.keys(byRound).sort((a,b)=>a-b).forEach(rNum=>{
+                const r = byRound[rNum];
+                html += `<div class="round"><div class="round-title">${escapeHTML(r.name)}</div>`;
+                r.ties.forEach(tie=>{
+                    const p1 = tie.player1 ? playerName(tie.player1) : "BYE";
+                    const p2 = tie.player2 ? playerName(tie.player2) : "BYE";
+                    let agg1 = 0, agg2 = 0;
+                    tie.legs.forEach(l=>{
+                        if(l.status !== "completed") return;
+                        if(l.home === tie.player1){ agg1 += l.homeScore; agg2 += l.awayScore; }
+                        else { agg1 += l.awayScore; agg2 += l.homeScore; }
+                    });
+                    const showAgg = tie.legs.some(l=>l.status==="completed");
+
+                    html += `
+                        <div class="tie-card">
+                            <div class="tie-head">
+                                <span>${tie.isFinal ? "Single-Leg Final" : "Two-Leg Tie"}</span>
+                                <span>${tie.status === "completed" ? "Decided" : tie.status === "bye" ? "Bye" : "In Progress"}</span>
+                            </div>
+                            <div class="tie-row ${tie.winner===tie.player1 ? 'winner' : ''}">
+                                <span>${escapeHTML(p1)}</span>
+                                <strong>${showAgg ? agg1 : "-"}</strong>
+                            </div>
+                            <div class="tie-row ${tie.winner===tie.player2 ? 'winner' : ''}">
+                                <span>${escapeHTML(p2)}</span>
+                                <strong>${showAgg ? agg2 : "-"}</strong>
+                            </div>
+                            <div class="leg-pills">
+                                ${tie.legs.map((l, idx)=>{
+                                    if(l.status === "bye") return `<span class="leg-pill">Auto-Advance</span>`;
+                                    const hName = playerName(l.home);
+                                    const aName = playerName(l.away);
+                                    const scoreText = l.status === "completed" ? `${l.homeScore}-${l.awayScore}` : "Pending";
+                                    const btn = l.status === "pending"
+                                        ? `<button class="btn btn-success btn-small admin-only" style="padding:3px 7px;min-height:24px;font-size:.68rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Leg ${l.leg}</button>`
+                                        : "";
+                                    return `<span class="leg-pill" title="${escapeHTML(hName)} vs ${escapeHTML(aName)}">Leg ${l.leg} (${escapeHTML(hName.slice(0,8))} v ${escapeHTML(aName.slice(0,8))}): <strong>${scoreText}</strong></span>${btn}`;
+                                }).join("")}
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            });
+            html += `</div>`;
+        }
+    }
+
+    body.innerHTML = html;
+}
+
+function copyCompetitionSummary(){
+    const comp = getDB().competitions.find(c=>c.id===activeViewCompId);
+    if(!comp) return;
+
+    let text = `🏆 *${comp.name}* — Matchline\n`;
+    if(comp.mode === "league"){
+        const table = computeTable(comp.participants, comp.fixtures);
+        text += table.slice(0,8).map((r,i)=>`${i+1}. ${playerName(r.id)} — ${r.pts} pts (${r.gd>=0?'+'+r.gd:r.gd} GD)`).join("\n");
+    }else if(comp.mode === "lvl"){
+        let ptsA = 0, ptsB = 0;
+        comp.fixtures.forEach(fx=>{
+            if(fx.status!=="completed") return;
+            if(fx.scoreA>fx.scoreB) ptsA+=3; else if(fx.scoreB>fx.scoreA) ptsB+=3; else { ptsA++; ptsB++; }
+        });
+        text += `🔥 ${comp.sideAName} *${ptsA}* - *${ptsB}* ${comp.sideBName}\n`;
+        text += comp.fixtures.filter(f=>f.status==="completed").map(f=>`${playerName(f.playerA)} ${f.scoreA}-${f.scoreB} ${playerName(f.playerB)}`).join("\n");
+    }else if(comp.mode === "tournament"){
+        if(comp.champion) text += `👑 Champion: *${playerName(comp.champion)}*\n`;
+        const resolved = comp.knockoutTies.filter(t=>t.winner);
+        if(resolved.length){
+            text += resolved.map(t=>`${t.roundName}: *${playerName(t.winner)}* advanced`).join("\n");
+        }
+    }
+    text += `\nBy Sibonelo Innocent Kheswa`;
+
+    navigator.clipboard?.writeText(text.trim()).then(()=>toast("Summary copied for group chat!")).catch(()=>toast("Could not copy.", "error"));
+}
+
+function deleteCompetition(id){
+    if(!confirm("Delete this competition?")) return;
+    const db = getDB();
+    db.competitions = db.competitions.filter(c=>c.id!==id);
+    saveDB(db);
+    if(activeViewCompId === id) closeModal("compViewModal");
+    renderAll();
+    toast("Competition deleted.");
+}
+
+/* =========================================================
+   RENDERERS
+   ========================================================= */
+
+function updateStats(){
+    const db = getDB();
+    document.getElementById("statPlayers").textContent = db.players.length;
+    document.getElementById("statMatches").textContent = db.matches.filter(m=>m.status==="completed").length;
+    document.getElementById("statCompetitions").textContent = db.competitions.length;
+    document.getElementById("statPending").textContent = db.matches.filter(m=>m.status==="pending").length;
+}
+
+function renderCompetitions(){
+    const box = document.getElementById("competitionsList");
+    const comps = getDB().competitions;
+    if(!comps.length){
+        box.innerHTML = `<div class="card empty" style="grid-column:1/-1;"><div class="empty-icon">🏆</div><strong>No competitions yet</strong><p>Create a Tournament, League Phase, or League vs League war to get started.</p></div>`;
+        return;
+    }
+
+    box.innerHTML = comps.map(c=>{
+        const badgeMap = {
+            tournament: ["badge-tournament", "Tournament"],
+            league: ["badge-league", "League"],
+            lvl: ["badge-lvl", "League vs League"]
+        };
+        const [bClass, bLabel] = badgeMap[c.mode] || ["badge-tournament", c.mode];
+
+        let extra = "";
+        if(c.mode === "tournament"){
+            extra = `${c.stageMode === "groups_ko" ? "Groups + 2-Leg KO" : "2-Leg Knockout"} • ${c.participants.length} players`;
+            if(c.champion) extra += `<br>👑 Champion: <strong style="color:#fbbf24;">${escapeHTML(playerName(c.champion))}</strong>`;
+        }else if(c.mode === "league"){
+            const done = c.fixtures.filter(f=>f.status==="completed").length;
+            extra = `${c.legs === 2 ? "Two Legs" : "One Leg"} • ${done}/${c.fixtures.length} matches played`;
+            if(c.champion) extra += `<br>👑 Champion: <strong style="color:#fbbf24;">${escapeHTML(playerName(c.champion))}</strong>`;
+        }else if(c.mode === "lvl"){
+            const done = c.fixtures.filter(f=>f.status==="completed").length;
+            extra = `<strong>${escapeHTML(c.sideAName)}</strong> vs <strong>${escapeHTML(c.sideBName)}</strong> (${c.squadSize}v${c.squadSize}) • ${done}/${c.fixtures.length} played`;
+            if(c.winnerSide) extra += `<br>🔥 Winner: <strong style="color:#fbbf24;">${escapeHTML(c.winnerSide)}</strong>`;
+        }
+
+        return `
+            <div class="comp-card">
+                <div>
+                    <span class="badge ${bClass}">${bLabel}</span>
+                    <div class="comp-title">${escapeHTML(c.name)}</div>
+                    <div class="comp-info">${extra}<br>📅 ${formatDate(c.createdAt)}</div>
+                </div>
+                <div class="comp-actions">
+                    <button class="btn btn-primary btn-small" onclick="viewCompetition('${c.id}')">Open Hub</button>
+                    <button class="btn btn-dark btn-small" onclick="deleteCompetition('${c.id}')">Delete</button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderMatches(){
+    const box = document.getElementById("matchesList");
+    const q = (document.getElementById("matchSearch")?.value || "").toLowerCase().trim();
+    const matches = getDB().matches.filter(m=>{
+        const txt = `${playerName(m.player1)} ${playerName(m.player2)} ${m.type} ${m.status}`.toLowerCase();
+        return txt.includes(q);
+    });
+
+    if(!matches.length){
+        box.innerHTML = `<div class="card empty" style="grid-column:1/-1;"><div class="empty-icon">⚔️</div><strong>No 1v1 matches</strong><p>Create a quick Ranked or Friendly match above.</p></div>`;
+        return;
+    }
+
+    box.innerHTML = matches.map(m=>{
+        const n1 = playerName(m.player1), n2 = playerName(m.player2);
+        const date = formatDate(m.createdAt);
+
+        if(m.status === "pending"){
+            return `
+                <div class="match">
+                    <div class="match-top">
+                        <span class="badge badge-pending">${escapeHTML(m.type)}</span>
+                        <span class="match-date">${date}</span>
+                    </div>
+                    <div class="match-players">
+                        <div class="match-player"><strong>${escapeHTML(n1)}</strong><small>Player 1</small></div>
+                        <div class="match-score pending">VS</div>
+                        <div class="match-player"><strong>${escapeHTML(n2)}</strong><small>Player 2</small></div>
+                    </div>
+                    <div class="match-actions">
+                        <button class="btn btn-success btn-small" onclick="openScoreModal('1v1','','${m.id}')">Submit Score</button>
+                        <button class="btn btn-dark btn-small" onclick="delete1v1Match('${m.id}')">Delete</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        const badgeClass = m.type === "Friendly" ? "badge-friendly" : "badge-completed";
+        const d1 = m.type === "Ranked" && m.eloChange1 ? `<span class="elo-delta ${m.eloChange1>0?'elo-up':'elo-down'}">(${m.eloChange1>0?'+'+m.eloChange1:m.eloChange1})</span>` : "";
+        const d2 = m.type === "Ranked" && m.eloChange2 ? `<span class="elo-delta ${m.eloChange2>0?'elo-up':'elo-down'}">(${m.eloChange2>0?'+'+m.eloChange2:m.eloChange2})</span>` : "";
+
+        return `
+            <div class="match">
+                <div class="match-top">
+                    <span class="badge ${badgeClass}">${escapeHTML(m.type)}</span>
+                    <span class="match-date">${date}</span>
+                </div>
+                <div class="match-players">
+                    <div class="match-player"><strong>${escapeHTML(n1)}</strong><small>${m.winner===m.player1?'Winner':m.winner===null?'Draw':'Player 1'}${d1}</small></div>
+                    <div class="match-score">${m.score1} - ${m.score2}</div>
+                    <div class="match-player"><strong>${escapeHTML(n2)}</strong><small>${m.winner===m.player2?'Winner':m.winner===null?'Draw':'Player 2'}${d2}</small></div>
+                </div>
+                <div class="match-actions">
+                    <button class="btn btn-primary btn-small" onclick="copy1v1Result('${m.id}')">Copy</button>
+                    <button class="btn btn-dark btn-small" onclick="delete1v1Match('${m.id}')">Delete</button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderRecentMatches(){
+    const box = document.getElementById("homeRecentMatches");
+    const matches = getDB().matches.slice(0,3);
+    if(!matches.length){
+        box.innerHTML = `<div class="card empty"><div class="empty-icon">🏟️</div><strong>No recent 1v1 matches</strong><p>Matches you create will appear here.</p></div>`;
+        return;
+    }
+    box.innerHTML = matches.map(m=>`
+        <div class="match" style="margin-bottom:10px;">
+            <div class="match-players">
+                <div class="match-player"><strong>${escapeHTML(playerName(m.player1))}</strong></div>
+                <div class="match-score ${m.status==='pending'?'pending':''}">${m.status==='pending' ? 'VS' : `${m.score1} - ${m.score2}`}</div>
+                <div class="match-player"><strong>${escapeHTML(playerName(m.player2))}</strong></div>
+            </div>
+        </div>
+    `).join("");
+}
+
+function renderRankings(){
+    const body = document.getElementById("rankingBody");
+    const q = (document.getElementById("playerSearch")?.value || "").toLowerCase().trim();
+    const list = [...getDB().players]
+        .sort((a,b)=>b.elo - a.elo)
+        .filter(p=>p.username.toLowerCase().includes(q) || p.clan.toLowerCase().includes(q));
+
+    if(!list.length){
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted);">No players found.</td></tr>`;
+        return;
+    }
+
+    body.innerHTML = list.map((p, idx)=>{
+        const tot = p.wins + p.draws + p.losses;
+        const rate = tot ? Math.round((p.wins / tot) * 100) : 0;
+        return `
+            <tr>
+                <td class="rank">#${idx+1}</td>
+                <td><strong>${escapeHTML(p.username)}</strong><br><small style="color:var(--muted);">${escapeHTML(p.clan)}</small></td>
+                <td>${p.ovr}</td>
+                <td><strong>${p.elo}</strong></td>
+                <td>${p.wins}W-${p.draws}D-${p.losses}L</td>
+                <td>${rate}%</td>
+                <td><button class="btn btn-dark btn-small" onclick="editPlayer('${p.id}')">Edit</button></td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function renderPlayers(){
+    const box = document.getElementById("playersList");
+    const q = (document.getElementById("playersSearch")?.value || "").toLowerCase().trim();
+    const list = getDB().players.filter(p=>p.username.toLowerCase().includes(q) || p.clan.toLowerCase().includes(q));
+
+    if(!list.length){
+        box.innerHTML = `<div class="card empty" style="grid-column:1/-1;"><div class="empty-icon">👥</div><strong>No players yet</strong><p>Add players to build tournaments, leagues, and wars.</p></div>`;
+        return;
+    }
+
+    box.innerHTML = list.map(p=>`
+        <div class="player-card">
+            <div class="avatar">${initials(p.username)}</div>
+            <div class="player-main">
+                <div class="player-name">${escapeHTML(p.username)}</div>
+                <div class="player-meta">OVR ${p.ovr} • ${escapeHTML(p.clan)}</div>
+            </div>
+            <div class="player-elo">
+                <strong>${p.elo}</strong>
+                <small>ELO</small>
+            </div>
+            <button class="btn btn-dark btn-small" onclick="editPlayer('${p.id}')">Edit</button>
+        </div>
+    `).join("");
+}
+
+function populateSelects(){
+    const players = getDB().players;
+    const opts = `<option value="">Select player</option>` + players.map(p=>`<option value="${p.id}">${escapeHTML(p.username)} (OVR ${p.ovr})</option>`).join("");
+    const s1 = document.getElementById("matchPlayer1");
+    const s2 = document.getElementById("matchPlayer2");
+    if(s1 && s2){ s1.innerHTML = opts; s2.innerHTML = opts; }
+
+    renderPlayerCheckboxes("tournPlayerList", "tournP");
+    renderPlayerCheckboxes("leaguePlayerList", "leagueP");
+    renderLvlSelectors();
+}
+
+function renderAll(){
+    updateStats();
+    renderCompetitions();
+    renderMatches();
+    renderRecentMatches();
+    renderRankings();
+    renderPlayers();
+}
+
+/* =========================================================
+   BACKUP & RESET
+   ========================================================= */
+
+function exportData(){
+    const blob = new Blob([JSON.stringify(getDB(), null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "matchline-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast("Backup exported.");
+}
+
+function importData(event){
+    const file = event.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+        try{
+            const imported = JSON.parse(reader.result);
+            if(!imported || !Array.isArray(imported.players) || !Array.isArray(imported.matches) || !Array.isArray(imported.competitions)){
+                throw new Error("Invalid");
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+            populateSelects();
+            renderAll();
+            toast("Backup restored.");
+        }catch(e){
+            toast("Invalid backup file.", "error");
+        }
+        event.target.value = "";
+    };
+    reader.readAsText(file);
+}
+
+function resetEverything(){
+    if(!confirm("Delete all players, competitions, and matches on this device?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    populateSelects();
+    renderAll();
+    toast("Matchline reset.");
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+    initLvlSizes();
+    getDB();
+    populateSelects();
+    renderAll();
+});
+</script>
+</body>
+</html>
