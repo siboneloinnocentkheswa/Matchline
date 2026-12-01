@@ -1143,10 +1143,10 @@ td{
     <div class="hero">
         <h1>MATCH<span>LINE</span></h1>
         <p>
-            Run World Cup and UCL style tournaments with two-legged ties and a single-leg final,
-            1-leg or 2-leg domestic leagues, and cross-league 4v4–20v20 head-to-head wars.
+            Your Football Competition Hub.<br><br>
+            Organise tournaments, 1v1 matchups, one-leg or two-leg domestic leagues, and cross-league 4v4–20v20 head-to-head battles. Track results, player ELO ratings, standings and progression — all in one place.
         </p>
-        <div class="creator-tag">Created by Sibonelo Innocent Kheswa</div>
+        <div class="creator-tag">Created by Sibonelo Innocent Kheswa.</div>
     </div>
 
     <div class="stats">
@@ -1633,6 +1633,7 @@ td{
             <input type="hidden" id="scoreCompId">
             <input type="hidden" id="scoreMatchId">
             <input type="hidden" id="scoreLegIndex">
+            <input type="hidden" id="scoreIsEditing">
 
             <div class="form-row">
                 <div class="form-group">
@@ -1796,8 +1797,8 @@ function expectedScore(rA, rB){
     return 1 / (1 + Math.pow(10, (rB - rA) / 400));
 }
 
-function calculateElo(rA, rB, score){
-    const k = Number(getDB().settings.eloK) || 32;
+function calculateElo(rA, rB, score, customK){
+    const k = customK !== undefined ? Number(customK) : (Number(getDB().settings.eloK) || 32);
     return Math.max(0, Math.round(rA + k * (score - expectedScore(rA, rB))));
 }
 
@@ -2340,10 +2341,19 @@ function computeTable(playerIds, matches){
 
 function checkGroupStageCompletion(comp){
     if(comp.mode !== "tournament" || comp.stageMode !== "groups_ko") return;
-    if(comp.knockoutTies.length > 0) return;
 
-    const allDone = comp.groupMatches.every(m=>m.status === "completed");
-    if(!allDone) return;
+    const allDone = comp.groupMatches.length > 0 && comp.groupMatches.every(m=>m.status === "completed");
+    if(!allDone){
+        if(comp.knockoutTies.length > 0){
+            const hasPlayedKo = comp.knockoutTies.some(t=>t.legs.some(l=>l.status === "completed"));
+            if(!hasPlayedKo){
+                comp.knockoutTies = [];
+                comp.champion = null;
+                comp.status = "active";
+            }
+        }
+        return;
+    }
 
     const qualifiers = [];
     comp.groups.forEach(g=>{
@@ -2356,12 +2366,38 @@ function checkGroupStageCompletion(comp){
     const slots = [...qualifiers];
     while(slots.length < size) slots.push(null);
 
-    const roundName = size === 2 ? "Final" : size === 4 ? "Semi-Finals" : size === 8 ? "Quarter-Finals" : "Knockout Round 1";
-
-    for(let i = 0; i < slots.length; i += 2){
-        comp.knockoutTies.push(
-            createTwoLegTie(roundName, 1, slots[i], slots[i+1], size === 2)
-        );
+    if(comp.knockoutTies.length === 0){
+        const roundName = size === 2 ? "Final" : size === 4 ? "Semi-Finals" : size === 8 ? "Quarter-Finals" : "Knockout Round 1";
+        for(let i = 0; i < slots.length; i += 2){
+            comp.knockoutTies.push(
+                createTwoLegTie(roundName, 1, slots[i], slots[i+1], size === 2)
+            );
+        }
+    }else{
+        const r1Ties = comp.knockoutTies.filter(t=>t.round === 1);
+        r1Ties.forEach((tie, idx)=>{
+            const p1 = slots[idx * 2] || null;
+            const p2 = slots[idx * 2 + 1] || null;
+            const isBye = p1 && !p2;
+            tie.player1 = p1;
+            tie.player2 = p2;
+            tie.legs.forEach((l, lIdx)=>{
+                l.home = lIdx === 0 ? p1 : p2;
+                l.away = lIdx === 0 ? p2 : p1;
+                if(isBye) l.status = "bye";
+                else if(l.status === "bye") l.status = "pending";
+            });
+            if(isBye){
+                tie.winner = p1;
+                tie.status = "bye";
+            }else if(tie.legs.every(l=>l.status === "completed")){
+                tie.winner = evaluateTieWinner(tie);
+                tie.status = tie.winner ? "completed" : "pending";
+            }else{
+                tie.winner = null;
+                tie.status = "pending";
+            }
+        });
     }
 
     advanceTournamentKnockouts(comp);
@@ -2388,31 +2424,94 @@ function advanceTournamentKnockouts(comp){
     if(!comp.knockoutTies.length) return;
 
     const maxRound = Math.max(...comp.knockoutTies.map(t=>t.round));
-    const roundTies = comp.knockoutTies.filter(t=>t.round === maxRound);
 
-    const allResolved = roundTies.every(t=>t.status === "completed" || t.status === "bye");
-    if(!allResolved) return;
+    for(let rNum = 1; rNum <= maxRound; rNum++){
+        const roundTies = comp.knockoutTies.filter(t=>t.round === rNum);
+        const allResolved = roundTies.every(t=>t.status === "completed" || t.status === "bye");
 
-    const winners = roundTies.map(t=>t.winner).filter(Boolean);
-    if(winners.length === 1){
-        comp.champion = winners[0];
-        comp.status = "completed";
-        return;
+        if(!allResolved){
+            comp.knockoutTies = comp.knockoutTies.filter(t=>t.round <= rNum);
+            comp.champion = null;
+            comp.status = "active";
+            return;
+        }
+
+        const winners = roundTies.map(t=>t.winner).filter(Boolean);
+        if(winners.length === 1){
+            comp.knockoutTies = comp.knockoutTies.filter(t=>t.round <= rNum);
+            comp.champion = winners[0];
+            comp.status = "completed";
+            return;
+        }
+
+        const nextRound = rNum + 1;
+        const isFinal = winners.length === 2;
+        const rName = isFinal ? "Final" : winners.length === 4 ? "Semi-Finals" : winners.length === 8 ? "Quarter-Finals" : "Round " + nextRound;
+        const existingNextTies = comp.knockoutTies.filter(t=>t.round === nextRound);
+
+        if(existingNextTies.length === 0){
+            for(let i = 0; i < winners.length; i += 2){
+                comp.knockoutTies.push(
+                    createTwoLegTie(rName, nextRound, winners[i] || null, winners[i+1] || null, isFinal)
+                );
+            }
+        }else{
+            existingNextTies.forEach((tie, idx)=>{
+                const p1 = winners[idx * 2] || null;
+                const p2 = winners[idx * 2 + 1] || null;
+                const isBye = p1 && !p2;
+                tie.roundName = rName;
+                tie.isFinal = isFinal;
+                tie.player1 = p1;
+                tie.player2 = p2;
+                const targetLegsCount = isFinal ? 1 : 2;
+                if(tie.legs.length !== targetLegsCount){
+                    tie.legs = [];
+                    for(let l = 1; l <= targetLegsCount; l++){
+                        tie.legs.push({
+                            leg: l,
+                            home: l === 1 ? p1 : p2,
+                            away: l === 1 ? p2 : p1,
+                            homeScore: null,
+                            awayScore: null,
+                            status: isBye ? "bye" : "pending"
+                        });
+                    }
+                }else{
+                    tie.legs.forEach((l, lIdx)=>{
+                        l.home = lIdx === 0 ? p1 : p2;
+                        l.away = lIdx === 0 ? p2 : p1;
+                        if(isBye) l.status = "bye";
+                        else if(l.status === "bye") l.status = "pending";
+                    });
+                }
+
+                if(isBye){
+                    tie.winner = p1;
+                    tie.status = "bye";
+                }else if(tie.legs.every(l=>l.status === "completed")){
+                    tie.winner = evaluateTieWinner(tie);
+                    tie.status = tie.winner ? "completed" : "pending";
+                }else{
+                    tie.winner = null;
+                    tie.status = "pending";
+                }
+            });
+        }
     }
 
-    const nextRound = maxRound + 1;
-    const isFinal = winners.length === 2;
-    const rName = isFinal ? "Final" : winners.length === 4 ? "Semi-Finals" : winners.length === 8 ? "Quarter-Finals" : "Round " + nextRound;
-
-    for(let i = 0; i < winners.length; i += 2){
-        comp.knockoutTies.push(
-            createTwoLegTie(rName, nextRound, winners[i] || null, winners[i+1] || null, isFinal)
-        );
+    const finalRoundTies = comp.knockoutTies.filter(t=>t.round === Math.max(...comp.knockoutTies.map(x=>x.round)));
+    if(finalRoundTies.length === 1 && (finalRoundTies[0].status === "completed" || finalRoundTies[0].status === "bye") && finalRoundTies[0].winner){
+        comp.champion = finalRoundTies[0].winner;
+        comp.status = "completed";
+    }else{
+        comp.champion = null;
+        comp.status = "active";
     }
 }
 
 /* =========================================================
-   UNIFIED SCORE SUBMISSION (SAFE VALIDATION BEFORE MUTATION)
+   UNIFIED SCORE SUBMISSION & RECALCULATION ENGINE
    ========================================================= */
 
 function openScoreModal(ctxType, compId, matchId, legIndex=0){
@@ -2423,6 +2522,7 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
     document.getElementById("scoreLegIndex").value = legIndex;
     document.getElementById("scoreHomeInput").value = "0";
     document.getElementById("scoreAwayInput").value = "0";
+    document.getElementById("scoreIsEditing").value = "0";
 
     const hint = document.getElementById("scoreRuleHint");
     hint.textContent = "";
@@ -2431,11 +2531,19 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
         const m = db.matches.find(x=>x.id===matchId);
         if(!m) return;
         const n1 = playerName(m.player1), n2 = playerName(m.player2);
-        document.getElementById("scoreModalTitle").textContent = "🏁 1v1 Match Result";
+        const isEdit = m.status === "completed";
+        document.getElementById("scoreIsEditing").value = isEdit ? "1" : "0";
+        document.getElementById("scoreModalTitle").textContent = isEdit ? "✏️ Edit 1v1 Result" : "🏁 1v1 Match Result";
         document.getElementById("scoreMatchLabel").textContent = `${n1} vs ${n2}`;
         document.getElementById("scoreHomeLabel").textContent = n1;
         document.getElementById("scoreAwayLabel").textContent = n2;
-        hint.textContent = m.type === "Ranked" ? "Ranked match: ELO ratings update automatically." : "Friendly match: no ELO change.";
+        if(isEdit){
+            document.getElementById("scoreHomeInput").value = m.score1 ?? 0;
+            document.getElementById("scoreAwayInput").value = m.score2 ?? 0;
+        }
+        hint.textContent = m.type === "Ranked"
+            ? (isEdit ? "Editing ranked match: previous ELO change is reversed and recalculated." : "Ranked match: ELO ratings update automatically.")
+            : "Friendly match: no ELO change.";
     }else{
         const comp = db.competitions.find(x=>x.id===compId);
         if(!comp) return;
@@ -2444,37 +2552,66 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
             const fx = comp.fixtures.find(x=>x.id===matchId);
             if(!fx) return;
             const h = playerName(fx.home), a = playerName(fx.away);
-            document.getElementById("scoreModalTitle").textContent = `📋 Matchday ${fx.matchday} (Leg ${fx.leg})`;
+            const isEdit = fx.status === "completed";
+            document.getElementById("scoreIsEditing").value = isEdit ? "1" : "0";
+            document.getElementById("scoreModalTitle").textContent = isEdit ? `✏️ Edit Matchday ${fx.matchday} (Leg ${fx.leg})` : `📋 Matchday ${fx.matchday} (Leg ${fx.leg})`;
             document.getElementById("scoreMatchLabel").textContent = `${h} vs ${a}`;
             document.getElementById("scoreHomeLabel").textContent = h;
             document.getElementById("scoreAwayLabel").textContent = a;
+            if(isEdit){
+                document.getElementById("scoreHomeInput").value = fx.homeScore ?? 0;
+                document.getElementById("scoreAwayInput").value = fx.awayScore ?? 0;
+                hint.textContent = "Editing completed league score: standings, stats, and ELO will recalculate.";
+            }
         }else if(comp.mode === "lvl"){
             const fx = comp.fixtures.find(x=>x.id===matchId);
             if(!fx) return;
             const a = playerName(fx.playerA), b = playerName(fx.playerB);
-            document.getElementById("scoreModalTitle").textContent = `🔥 H2H #${fx.matchNum}`;
+            const isEdit = fx.status === "completed";
+            document.getElementById("scoreIsEditing").value = isEdit ? "1" : "0";
+            document.getElementById("scoreModalTitle").textContent = isEdit ? `✏️ Edit H2H #${fx.matchNum}` : `🔥 H2H #${fx.matchNum}`;
             document.getElementById("scoreMatchLabel").textContent = `${a} (${comp.sideAName}) vs ${b} (${comp.sideBName})`;
             document.getElementById("scoreHomeLabel").textContent = `${a} (${comp.sideAName})`;
             document.getElementById("scoreAwayLabel").textContent = `${b} (${comp.sideBName})`;
+            if(isEdit){
+                document.getElementById("scoreHomeInput").value = fx.scoreA ?? 0;
+                document.getElementById("scoreAwayInput").value = fx.scoreB ?? 0;
+                hint.textContent = "Editing completed H2H score: war points, winner, and ELO will recalculate.";
+            }
         }else if(comp.mode === "tournament"){
             const gm = comp.groupMatches.find(x=>x.id===matchId);
             if(gm){
                 const h = playerName(gm.home), a = playerName(gm.away);
-                document.getElementById("scoreModalTitle").textContent = `🏆 ${gm.groupName} • Leg ${gm.leg}`;
+                const isEdit = gm.status === "completed";
+                document.getElementById("scoreIsEditing").value = isEdit ? "1" : "0";
+                document.getElementById("scoreModalTitle").textContent = isEdit ? `✏️ Edit ${gm.groupName} • Leg ${gm.leg}` : `🏆 ${gm.groupName} • Leg ${gm.leg}`;
                 document.getElementById("scoreMatchLabel").textContent = `${h} vs ${a}`;
                 document.getElementById("scoreHomeLabel").textContent = h;
                 document.getElementById("scoreAwayLabel").textContent = a;
+                if(isEdit){
+                    document.getElementById("scoreHomeInput").value = gm.homeScore ?? 0;
+                    document.getElementById("scoreAwayInput").value = gm.awayScore ?? 0;
+                    hint.textContent = "Editing group score: group standings, qualifiers, and ELO will recalculate.";
+                }
             }else{
                 const tie = comp.knockoutTies.find(x=>x.id===matchId);
                 const leg = tie?.legs?.[legIndex];
                 if(!tie || !leg) return;
                 const h = playerName(leg.home), a = playerName(leg.away);
-                document.getElementById("scoreModalTitle").textContent = `🏆 ${tie.roundName} • Leg ${leg.leg}`;
+                const isEdit = leg.status === "completed";
+                document.getElementById("scoreIsEditing").value = isEdit ? "1" : "0";
+                document.getElementById("scoreModalTitle").textContent = isEdit ? `✏️ Edit ${tie.roundName} • Leg ${leg.leg}` : `🏆 ${tie.roundName} • Leg ${leg.leg}`;
                 document.getElementById("scoreMatchLabel").textContent = `${h} vs ${a}`;
                 document.getElementById("scoreHomeLabel").textContent = h;
                 document.getElementById("scoreAwayLabel").textContent = a;
+                if(isEdit){
+                    document.getElementById("scoreHomeInput").value = leg.homeScore ?? 0;
+                    document.getElementById("scoreAwayInput").value = leg.awayScore ?? 0;
+                }
                 if(leg.leg === tie.legs.length){
                     hint.textContent = "Deciding leg: aggregate cannot finish tied—enter a winning score if overall tie is level.";
+                }else if(isEdit){
+                    hint.textContent = "Editing knockout leg: aggregate, tie winner, later rounds, and ELO will recalculate.";
                 }
             }
         }
@@ -2501,6 +2638,63 @@ function applyPlayerStats(db, id1, id2, s1, s2, updateElo){
     return { d1: p1.elo - old1, d2: p2.elo - old2 };
 }
 
+function revertPlayerStats(db, id1, id2, s1, s2, d1, d2, revertElo){
+    const p1 = db.players.find(p=>p.id===id1);
+    const p2 = db.players.find(p=>p.id===id2);
+    if(!p1 || !p2) return;
+
+    if(s1 > s2){
+        p1.wins = Math.max(0, p1.wins - 1);
+        p2.losses = Math.max(0, p2.losses - 1);
+    }else if(s2 > s1){
+        p2.wins = Math.max(0, p2.wins - 1);
+        p1.losses = Math.max(0, p1.losses - 1);
+    }else{
+        p1.draws = Math.max(0, p1.draws - 1);
+        p2.draws = Math.max(0, p2.draws - 1);
+    }
+
+    if(revertElo){
+        if(typeof d1 === "number" && !Number.isNaN(d1)){
+            p1.elo = Math.max(0, p1.elo - d1);
+        }
+        if(typeof d2 === "number" && !Number.isNaN(d2)){
+            p2.elo = Math.max(0, p2.elo - d2);
+        }
+    }
+}
+
+function recalculateMatchEloChange(db, id1, id2, s1, s2, storedDelta1, storedDelta2, apply){
+    const p1 = db.players.find(p=>p.id===id1);
+    const p2 = db.players.find(p=>p.id===id2);
+    if(!p1 || !p2) return { d1:0, d2:0 };
+
+    let res1, res2;
+    if(s1 > s2){ res1 = 1; res2 = 0; }
+    else if(s2 > s1){ res1 = 0; res2 = 1; }
+    else { res1 = .5; res2 = .5; }
+
+    let approxPre1 = p1.elo;
+    let approxPre2 = p2.elo;
+    if(typeof storedDelta1 === "number" && !Number.isNaN(storedDelta1)){
+        approxPre1 = Math.max(0, p1.elo - storedDelta1);
+    }
+    if(typeof storedDelta2 === "number" && !Number.isNaN(storedDelta2)){
+        approxPre2 = Math.max(0, p2.elo - storedDelta2);
+    }
+
+    const newElo1 = calculateElo(approxPre1, approxPre2, res1);
+    const newElo2 = calculateElo(approxPre2, approxPre1, res2);
+    const d1 = newElo1 - approxPre1;
+    const d2 = newElo2 - approxPre2;
+
+    if(apply){
+        p1.elo = Math.max(0, approxPre1 + d1);
+        p2.elo = Math.max(0, approxPre2 + d2);
+    }
+    return { d1, d2 };
+}
+
 document.getElementById("scoreForm").addEventListener("submit", function(e){
     e.preventDefault();
     const ctxType = document.getElementById("scoreContextType").value;
@@ -2518,18 +2712,39 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
 
     if(ctxType === "1v1"){
         const m = db.matches.find(x=>x.id===matchId);
-        if(!m || m.status === "completed") return;
+        if(!m) return;
+
+        const isEdit = m.status === "completed";
+        if(isEdit){
+            revertPlayerStats(db, m.player1, m.player2, m.score1, m.score2, m.eloChange1, m.eloChange2, m.type === "Ranked");
+        }
+
         m.score1 = s1;
         m.score2 = s2;
         m.status = "completed";
         m.winner = s1 > s2 ? m.player1 : s2 > s1 ? m.player2 : null;
-        const deltas = applyPlayerStats(db, m.player1, m.player2, s1, s2, m.type === "Ranked");
-        m.eloChange1 = deltas.d1;
-        m.eloChange2 = deltas.d2;
+
+        if(isEdit && m.type === "Ranked"){
+            const deltas = recalculateMatchEloChange(db, m.player1, m.player2, s1, s2, m.eloChange1, m.eloChange2, true);
+            const p1 = db.players.find(p=>p.id===m.player1);
+            const p2 = db.players.find(p=>p.id===m.player2);
+            if(p1 && p2){
+                if(s1 > s2){ p1.wins++; p2.losses++; }
+                else if(s2 > s1){ p2.wins++; p1.losses++; }
+                else { p1.draws++; p2.draws++; }
+            }
+            m.eloChange1 = deltas.d1;
+            m.eloChange2 = deltas.d2;
+        }else{
+            const deltas = applyPlayerStats(db, m.player1, m.player2, s1, s2, m.type === "Ranked");
+            m.eloChange1 = deltas.d1;
+            m.eloChange2 = deltas.d2;
+        }
+
         saveDB(db);
         closeModal("scoreModal");
         renderAll();
-        toast("1v1 score saved.");
+        toast(isEdit ? "1v1 score updated & recalculated." : "1v1 score saved.");
         return;
     }
 
@@ -2538,24 +2753,71 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
 
     if(comp.mode === "league"){
         const fx = comp.fixtures.find(x=>x.id===matchId);
-        if(!fx || fx.status === "completed") return;
+        if(!fx) return;
+
+        const isEdit = fx.status === "completed";
+        if(isEdit){
+            revertPlayerStats(db, fx.home, fx.away, fx.homeScore, fx.awayScore, fx.eloChange1, fx.eloChange2, true);
+        }
+
         fx.homeScore = s1;
         fx.awayScore = s2;
         fx.status = "completed";
-        applyPlayerStats(db, fx.home, fx.away, s1, s2, true);
+
+        if(isEdit){
+            const deltas = recalculateMatchEloChange(db, fx.home, fx.away, s1, s2, fx.eloChange1, fx.eloChange2, true);
+            const p1 = db.players.find(p=>p.id===fx.home);
+            const p2 = db.players.find(p=>p.id===fx.away);
+            if(p1 && p2){
+                if(s1 > s2){ p1.wins++; p2.losses++; }
+                else if(s2 > s1){ p2.wins++; p1.losses++; }
+                else { p1.draws++; p2.draws++; }
+            }
+            fx.eloChange1 = deltas.d1;
+            fx.eloChange2 = deltas.d2;
+        }else{
+            const deltas = applyPlayerStats(db, fx.home, fx.away, s1, s2, true);
+            fx.eloChange1 = deltas.d1;
+            fx.eloChange2 = deltas.d2;
+        }
 
         if(comp.fixtures.every(x=>x.status === "completed")){
             const table = computeTable(comp.participants, comp.fixtures);
             comp.champion = table[0]?.id || null;
             comp.status = "completed";
+        }else{
+            comp.champion = null;
+            comp.status = "active";
         }
     }else if(comp.mode === "lvl"){
         const fx = comp.fixtures.find(x=>x.id===matchId);
-        if(!fx || fx.status === "completed") return;
+        if(!fx) return;
+
+        const isEdit = fx.status === "completed";
+        if(isEdit){
+            revertPlayerStats(db, fx.playerA, fx.playerB, fx.scoreA, fx.scoreB, fx.eloChangeA, fx.eloChangeB, true);
+        }
+
         fx.scoreA = s1;
         fx.scoreB = s2;
         fx.status = "completed";
-        applyPlayerStats(db, fx.playerA, fx.playerB, s1, s2, true);
+
+        if(isEdit){
+            const deltas = recalculateMatchEloChange(db, fx.playerA, fx.playerB, s1, s2, fx.eloChangeA, fx.eloChangeB, true);
+            const p1 = db.players.find(p=>p.id===fx.playerA);
+            const p2 = db.players.find(p=>p.id===fx.playerB);
+            if(p1 && p2){
+                if(s1 > s2){ p1.wins++; p2.losses++; }
+                else if(s2 > s1){ p2.wins++; p1.losses++; }
+                else { p1.draws++; p2.draws++; }
+            }
+            fx.eloChangeA = deltas.d1;
+            fx.eloChangeB = deltas.d2;
+        }else{
+            const deltas = applyPlayerStats(db, fx.playerA, fx.playerB, s1, s2, true);
+            fx.eloChangeA = deltas.d1;
+            fx.eloChangeB = deltas.d2;
+        }
 
         if(comp.fixtures.every(x=>x.status === "completed")){
             let ptsA = 0, ptsB = 0, gfA = 0, gfB = 0;
@@ -2569,20 +2831,44 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
             else if(ptsB > ptsA || (ptsA === ptsB && gfB > gfA)) comp.winnerSide = comp.sideBName;
             else comp.winnerSide = "Draw";
             comp.status = "completed";
+        }else{
+            comp.winnerSide = null;
+            comp.status = "active";
         }
     }else if(comp.mode === "tournament"){
         const gm = comp.groupMatches.find(x=>x.id===matchId);
         if(gm){
-            if(gm.status === "completed") return;
+            const isEdit = gm.status === "completed";
+            if(isEdit){
+                revertPlayerStats(db, gm.home, gm.away, gm.homeScore, gm.awayScore, gm.eloChange1, gm.eloChange2, true);
+            }
+
             gm.homeScore = s1;
             gm.awayScore = s2;
             gm.status = "completed";
-            applyPlayerStats(db, gm.home, gm.away, s1, s2, true);
+
+            if(isEdit){
+                const deltas = recalculateMatchEloChange(db, gm.home, gm.away, s1, s2, gm.eloChange1, gm.eloChange2, true);
+                const p1 = db.players.find(p=>p.id===gm.home);
+                const p2 = db.players.find(p=>p.id===gm.away);
+                if(p1 && p2){
+                    if(s1 > s2){ p1.wins++; p2.losses++; }
+                    else if(s2 > s1){ p2.wins++; p1.losses++; }
+                    else { p1.draws++; p2.draws++; }
+                }
+                gm.eloChange1 = deltas.d1;
+                gm.eloChange2 = deltas.d2;
+            }else{
+                const deltas = applyPlayerStats(db, gm.home, gm.away, s1, s2, true);
+                gm.eloChange1 = deltas.d1;
+                gm.eloChange2 = deltas.d2;
+            }
+
             checkGroupStageCompletion(comp);
         }else{
             const tie = comp.knockoutTies.find(x=>x.id===matchId);
             const leg = tie?.legs?.[legIndex];
-            if(!tie || !leg || leg.status === "completed") return;
+            if(!tie || !leg) return;
 
             const isDecidingLeg = (legIndex === tie.legs.length - 1);
             if(isDecidingLeg){
@@ -2600,15 +2886,40 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
                 }
             }
 
+            const isEdit = leg.status === "completed";
+            if(isEdit){
+                revertPlayerStats(db, leg.home, leg.away, leg.homeScore, leg.awayScore, leg.eloChange1, leg.eloChange2, true);
+            }
+
             leg.homeScore = s1;
             leg.awayScore = s2;
             leg.status = "completed";
-            applyPlayerStats(db, leg.home, leg.away, s1, s2, true);
+
+            if(isEdit){
+                const deltas = recalculateMatchEloChange(db, leg.home, leg.away, s1, s2, leg.eloChange1, leg.eloChange2, true);
+                const p1 = db.players.find(p=>p.id===leg.home);
+                const p2 = db.players.find(p=>p.id===leg.away);
+                if(p1 && p2){
+                    if(s1 > s2){ p1.wins++; p2.losses++; }
+                    else if(s2 > s1){ p2.wins++; p1.losses++; }
+                    else { p1.draws++; p2.draws++; }
+                }
+                leg.eloChange1 = deltas.d1;
+                leg.eloChange2 = deltas.d2;
+            }else{
+                const deltas = applyPlayerStats(db, leg.home, leg.away, s1, s2, true);
+                leg.eloChange1 = deltas.d1;
+                leg.eloChange2 = deltas.d2;
+            }
 
             const allDone = tie.legs.every(l=>l.status === "completed" || l.status === "bye");
             if(allDone){
                 tie.winner = evaluateTieWinner(tie);
                 tie.status = "completed";
+                advanceTournamentKnockouts(comp);
+            }else{
+                tie.winner = null;
+                tie.status = "pending";
                 advanceTournamentKnockouts(comp);
             }
         }
@@ -2699,7 +3010,7 @@ function renderCompetitionViewer(id){
                             <span>${escapeHTML(playerName(fx.home))} <strong>${fx.status==="completed" ? fx.homeScore+" - "+fx.awayScore : "vs"}</strong> ${escapeHTML(playerName(fx.away))}</span>
                             ${fx.status === "pending"
                                 ? `<button class="btn btn-success btn-small admin-only" onclick="openScoreModal('comp','${comp.id}','${fx.id}')">Score</button>`
-                                : `<span class="badge badge-completed">Done</span>`}
+                                : `<span style="display:inline-flex;align-items:center;gap:6px;"><span class="badge badge-completed">Done</span><button class="btn btn-dark btn-small admin-only" style="padding:3px 7px;min-height:24px;font-size:.68rem;" onclick="openScoreModal('comp','${comp.id}','${fx.id}')">Edit</button></span>`}
                         </div>
                     `).join("")}
                 </div>
@@ -2772,7 +3083,7 @@ function renderCompetitionViewer(id){
                         </span>
                         ${fx.status === "pending"
                             ? `<button class="btn btn-success btn-small admin-only" onclick="openScoreModal('comp','${comp.id}','${fx.id}')">Score</button>`
-                            : `<span class="badge badge-completed">Done</span>`}
+                            : `<span style="display:inline-flex;align-items:center;gap:6px;"><span class="badge badge-completed">Done</span><button class="btn btn-dark btn-small admin-only" style="padding:3px 7px;min-height:24px;font-size:.68rem;" onclick="openScoreModal('comp','${comp.id}','${fx.id}')">Edit</button></span>`}
                     </div>
                 `).join("")}
             </div>
@@ -2816,7 +3127,7 @@ function renderCompetitionViewer(id){
                                 <span>L${m.leg}: ${escapeHTML(playerName(m.home))} <strong>${m.status==="completed" ? m.homeScore+"-"+m.awayScore : "vs"}</strong> ${escapeHTML(playerName(m.away))}</span>
                                 ${m.status === "pending"
                                     ? `<button class="btn btn-success btn-small admin-only" style="padding:4px 8px;min-height:28px;" onclick="openScoreModal('comp','${comp.id}','${m.id}')">Score</button>`
-                                    : `<span style="color:#34d399;font-weight:700;">Done</span>`}
+                                    : `<span style="display:inline-flex;align-items:center;gap:5px;"><span style="color:#34d399;font-weight:700;">Done</span><button class="btn btn-dark btn-small admin-only" style="padding:2px 6px;min-height:22px;font-size:.65rem;" onclick="openScoreModal('comp','${comp.id}','${m.id}')">Edit</button></span>`}
                             </div>
                         `).join("")}
                     </div>
@@ -2871,7 +3182,7 @@ function renderCompetitionViewer(id){
                                     const scoreText = l.status === "completed" ? `${l.homeScore}-${l.awayScore}` : "Pending";
                                     const btn = l.status === "pending"
                                         ? `<button class="btn btn-success btn-small admin-only" style="padding:3px 7px;min-height:24px;font-size:.68rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Leg ${l.leg}</button>`
-                                        : "";
+                                        : `<button class="btn btn-dark btn-small admin-only" style="padding:3px 7px;min-height:24px;font-size:.68rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Edit L${l.leg}</button>`;
                                     return `<span class="leg-pill" title="${escapeHTML(hName)} vs ${escapeHTML(aName)}">Leg ${l.leg} (${escapeHTML(hName.slice(0,8))} v ${escapeHTML(aName.slice(0,8))}): <strong>${scoreText}</strong></span>${btn}`;
                                 }).join("")}
                             </div>
@@ -3036,6 +3347,7 @@ function renderMatches(){
                     <div class="match-player"><strong>${escapeHTML(n2)}</strong><small>${m.winner===m.player2?'Winner':m.winner===null?'Draw':'Player 2'}${d2}</small></div>
                 </div>
                 <div class="match-actions">
+                    <button class="btn btn-dark btn-small" onclick="openScoreModal('1v1','','${m.id}')">Edit</button>
                     <button class="btn btn-primary btn-small" onclick="copy1v1Result('${m.id}')">Copy</button>
                     <button class="btn btn-dark btn-small" onclick="delete1v1Match('${m.id}')">Delete</button>
                 </div>
