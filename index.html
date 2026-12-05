@@ -302,6 +302,8 @@ button{
 .btn-warning{background:var(--yellow);color:#111827;}
 .btn-purple{background:var(--purple);}
 .btn-cyan{background:var(--cyan);color:#06131c;}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#090d16;}
+.btn-gold:hover{filter:brightness(1.08);}
 .btn-dark{background:var(--card2);border:1px solid var(--border);}
 .btn-dark:hover{border-color:#3a5882;}
 
@@ -681,6 +683,7 @@ td{
 .comp-actions{
     display:flex;
     gap:7px;
+    flex-wrap:wrap;
     margin-top:14px;
 }
 
@@ -863,6 +866,566 @@ td{
 }
 
 /* =========================================================
+   ESPORTS KNOCKOUT BRACKET & CHAMPIONSHIP SHOWCASE
+   ========================================================= */
+
+.bracket-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:12px;
+    padding:10px 12px;
+    background:#081322;
+    border:1px solid var(--border);
+    border-radius:12px;
+}
+
+.bracket-toolbar-info{
+    font-size:.76rem;
+    color:var(--muted);
+    font-weight:600;
+}
+
+.bracket-toolbar-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.esports-bracket-wrap{
+    position:relative;
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:14px 10px 18px;
+    background:
+        radial-gradient(circle at 82% 50%,rgba(245,158,11,.08),transparent 42%),
+        radial-gradient(circle at 20% 25%,rgba(59,130,246,.09),transparent 45%),
+        #060f1c;
+    border:1px solid var(--border);
+    border-radius:16px;
+    -webkit-overflow-scrolling:touch;
+}
+
+.esports-bracket-inner{
+    position:relative;
+    display:flex;
+    align-items:stretch;
+    gap:46px;
+    min-width:max-content;
+    padding:8px 10px;
+    transform-origin:top left;
+    transition:transform .2s ease;
+}
+
+.eb-svg-lines{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:1;
+}
+
+.eb-round{
+    position:relative;
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    min-width:252px;
+    max-width:270px;
+}
+
+.eb-round-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:8px 12px;
+    margin-bottom:14px;
+    border-radius:9px;
+    background:#0d1b2f;
+    border:1px solid var(--border);
+    font-size:.74rem;
+    font-weight:900;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    color:#93c5fd;
+}
+
+.eb-round-head.is-final-head{
+    background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(217,119,6,.1));
+    border-color:rgba(245,158,11,.52);
+    color:#fcd34d;
+}
+
+.eb-round-head small{
+    font-size:.64rem;
+    color:var(--muted);
+    font-weight:700;
+}
+
+.eb-ties{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-around;
+    gap:18px;
+}
+
+.eb-tie{
+    position:relative;
+    background:linear-gradient(180deg,#112038,#0b1627);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+    transition:border-color .15s,box-shadow .15s;
+}
+
+.eb-tie.is-decided{
+    border-color:rgba(16,185,129,.42);
+}
+
+.eb-tie.is-final{
+    background:linear-gradient(160deg,#181c2e,#101829 60%,#1d170b);
+    border:1px solid rgba(245,158,11,.55);
+    box-shadow:0 0 28px rgba(245,158,11,.14);
+}
+
+.eb-tie-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:.62rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.45px;
+    color:var(--muted);
+    margin-bottom:7px;
+}
+
+.eb-tie.is-final .eb-tie-top{
+    color:#fbbf24;
+}
+
+.eb-status-pill{
+    padding:2px 6px;
+    border-radius:5px;
+    font-size:.58rem;
+    font-weight:800;
+    background:rgba(148,163,184,.12);
+    color:var(--muted);
+}
+
+.eb-status-pill.done{
+    background:rgba(16,185,129,.15);
+    color:#34d399;
+}
+
+.eb-status-pill.final-done{
+    background:rgba(245,158,11,.2);
+    color:#fcd34d;
+}
+
+.eb-team{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:7px 9px;
+    border-radius:8px;
+    background:rgba(8,19,34,.78);
+    border:1px solid rgba(36,57,87,.7);
+    font-size:.8rem;
+    transition:.15s;
+}
+
+.eb-team + .eb-team{
+    margin-top:5px;
+}
+
+.eb-team-name{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-width:0;
+    flex:1;
+}
+
+.eb-team-name span{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-weight:700;
+}
+
+.eb-team-score{
+    min-width:26px;
+    text-align:center;
+    padding:2px 7px;
+    border-radius:6px;
+    background:#0d1a2d;
+    border:1px solid var(--border);
+    font-weight:900;
+    font-size:.82rem;
+    color:#e2e8f0;
+}
+
+.eb-team.is-winner{
+    background:linear-gradient(90deg,rgba(16,185,129,.18),rgba(6,182,212,.08));
+    border-color:rgba(16,185,129,.55);
+}
+
+.eb-team.is-winner .eb-team-name span{
+    color:#ffffff;
+    font-weight:900;
+}
+
+.eb-team.is-winner .eb-team-score{
+    background:rgba(16,185,129,.22);
+    border-color:rgba(16,185,129,.6);
+    color:#6ee7b7;
+}
+
+.eb-tie.is-final .eb-team.is-winner{
+    background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(251,191,36,.08));
+    border-color:rgba(245,158,11,.68);
+}
+
+.eb-tie.is-final .eb-team.is-winner .eb-team-score{
+    background:rgba(245,158,11,.25);
+    border-color:rgba(245,158,11,.7);
+    color:#fde68a;
+}
+
+.eb-team.is-eliminated{
+    opacity:.46;
+}
+
+.eb-team.is-eliminated .eb-team-name span{
+    text-decoration:line-through;
+    text-decoration-color:rgba(148,163,184,.55);
+}
+
+.eb-team.is-bye{
+    opacity:.52;
+    font-style:italic;
+}
+
+.eb-legs-bar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    align-items:center;
+    margin-top:8px;
+    padding-top:7px;
+    border-top:1px solid rgba(36,57,87,.65);
+    font-size:.66rem;
+    color:var(--muted);
+}
+
+.eb-leg-chip{
+    background:#081322;
+    border:1px solid var(--border);
+    padding:3px 6px;
+    border-radius:5px;
+}
+
+.eb-champion-col{
+    min-width:220px;
+    max-width:240px;
+}
+
+.eb-champion-node{
+    background:linear-gradient(160deg,#1a1509,#0d172a 75%);
+    border:1px solid rgba(245,158,11,.65);
+    border-radius:14px;
+    padding:16px 14px;
+    text-align:center;
+    box-shadow:0 0 32px rgba(245,158,11,.16);
+}
+
+.eb-champion-node.pending-champ{
+    background:linear-gradient(160deg,#0f1a2d,#091221);
+    border-color:var(--border);
+    box-shadow:none;
+    opacity:.75;
+}
+
+.eb-champion-node small{
+    display:block;
+    font-size:.62rem;
+    font-weight:900;
+    letter-spacing:1.1px;
+    text-transform:uppercase;
+    color:#fbbf24;
+    margin-bottom:6px;
+}
+
+.eb-champion-node strong{
+    display:block;
+    font-size:1.02rem;
+    font-weight:900;
+    color:#fffbeb;
+    word-break:break-word;
+}
+
+/* CHAMPIONSHIP WINNER PRESENTATION */
+.champ-showcase{
+    position:relative;
+    overflow:hidden;
+    border-radius:18px;
+    padding:26px 20px;
+    margin-bottom:16px;
+    background:
+        radial-gradient(circle at 50% 18%,rgba(245,158,11,.24),transparent 54%),
+        radial-gradient(circle at 15% 85%,rgba(59,130,246,.16),transparent 42%),
+        linear-gradient(155deg,#070d19 0%,#0c1729 55%,#171209 100%);
+    border:1px solid rgba(245,158,11,.55);
+    box-shadow:0 18px 55px rgba(0,0,0,.48), inset 0 1px 0 rgba(253,230,138,.18);
+    text-align:center;
+}
+
+.champ-confetti{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+}
+
+.champ-confetti i{
+    position:absolute;
+    top:-12px;
+    width:7px;
+    height:12px;
+    border-radius:2px;
+    opacity:.75;
+    animation:champFall 4.5s linear infinite;
+}
+
+@keyframes champFall{
+    0%{transform:translateY(-10px) rotate(0deg);opacity:.85;}
+    100%{transform:translateY(380px) rotate(320deg);opacity:0;}
+}
+
+@media(prefers-reduced-motion:reduce){
+    .champ-confetti i{animation:none;display:none;}
+}
+
+.champ-content{
+    position:relative;
+    z-index:2;
+}
+
+.champ-trophy-wrap{
+    width:78px;
+    height:78px;
+    margin:0 auto 12px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:radial-gradient(circle,rgba(245,158,11,.25),rgba(245,158,11,.04));
+    border:1px solid rgba(251,191,36,.45);
+    box-shadow:0 0 34px rgba(245,158,11,.25);
+}
+
+.champ-status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 12px;
+    border-radius:999px;
+    background:rgba(245,158,11,.16);
+    border:1px solid rgba(245,158,11,.45);
+    color:#fde68a;
+    font-size:.66rem;
+    font-weight:900;
+    letter-spacing:1.3px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+}
+
+.champ-title{
+    font-size:clamp(1.7rem,4.6vw,2.5rem);
+    font-weight:900;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    background:linear-gradient(180deg,#fffbeb 0%,#fcd34d 45%,#d97706 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    line-height:1.08;
+    margin-bottom:6px;
+}
+
+.champ-winner-name{
+    font-size:clamp(1.35rem,3.6vw,2rem);
+    font-weight:900;
+    color:#ffffff;
+    text-shadow:0 2px 18px rgba(245,158,11,.25);
+    margin-bottom:4px;
+}
+
+.champ-winner-clan{
+    font-size:.76rem;
+    color:#fcd34d;
+    font-weight:700;
+    margin-bottom:14px;
+}
+
+.champ-final-box{
+    display:inline-grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:14px;
+    background:rgba(7,15,29,.82);
+    border:1px solid rgba(245,158,11,.35);
+    border-radius:12px;
+    padding:12px 18px;
+    margin:0 auto 14px;
+    max-width:100%;
+}
+
+.champ-final-side{
+    min-width:0;
+}
+
+.champ-final-side small{
+    display:block;
+    font-size:.6rem;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    color:var(--muted);
+    margin-bottom:2px;
+}
+
+.champ-final-side strong{
+    display:block;
+    font-size:.88rem;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.champ-final-score{
+    font-size:1.35rem;
+    font-weight:900;
+    color:#fbbf24;
+    padding:4px 12px;
+    border-radius:8px;
+    background:rgba(245,158,11,.12);
+    border:1px solid rgba(245,158,11,.32);
+}
+
+.champ-meta{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:12px;
+    font-size:.74rem;
+    color:var(--muted);
+    margin-bottom:14px;
+}
+
+.champ-meta strong{
+    color:#e2e8f0;
+}
+
+.champ-actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+/* FULL TOURNAMENT SHOWCASE OVERLAY */
+.showcase-modal{
+    position:fixed;
+    inset:0;
+    z-index:1300;
+    display:none;
+    flex-direction:column;
+    background:
+        radial-gradient(circle at top center,rgba(59,130,246,.16),transparent 42%),
+        radial-gradient(circle at bottom right,rgba(245,158,11,.1),transparent 38%),
+        #050b14;
+}
+
+.showcase-modal.show{
+    display:flex;
+}
+
+.showcase-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:12px 18px;
+    background:rgba(7,15,29,.96);
+    border-bottom:1px solid var(--border);
+    backdrop-filter:blur(12px);
+}
+
+.showcase-title-group{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+}
+
+.showcase-title-group h3{
+    font-size:1.02rem;
+    font-weight:900;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.showcase-controls{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.showcase-body{
+    flex:1;
+    overflow:auto;
+    padding:18px;
+}
+
+.showcase-footer{
+    text-align:center;
+    padding:10px 16px;
+    font-size:.72rem;
+    color:var(--muted);
+    border-top:1px solid rgba(36,57,87,.65);
+    background:rgba(7,15,29,.92);
+}
+
+.showcase-mobile-rounds{
+    display:none;
+}
+
+@media(max-width:700px){
+    .champ-final-box{
+        grid-template-columns:1fr;
+        gap:8px;
+        width:100%;
+    }
+    .showcase-topbar{
+        padding:10px 12px;
+    }
+    .showcase-body{
+        padding:12px;
+    }
+}
+
+/* =========================================================
    PARTICIPANT SELECTOR & MODALS
    ========================================================= */
 
@@ -947,7 +1510,7 @@ td{
 }
 
 .modal-wide .modal-box{
-    max-width:920px;
+    max-width:1080px;
 }
 
 .modal-head{
@@ -1607,7 +2170,8 @@ td{
     <div class="modal-box" id="compViewBox">
         <div class="modal-head">
             <h3 id="compViewTitle">Competition</h3>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" id="compShowcaseBtn" class="btn btn-purple btn-small hidden" onclick="openTournamentShowcase(activeViewCompId)">🎬 Showcase</button>
                 <button type="button" class="btn btn-dark btn-small" onclick="togglePostMode()">📸 Post View</button>
                 <button type="button" class="btn btn-primary btn-small" onclick="copyCompetitionSummary()">📋 Copy</button>
                 <button type="button" class="close" onclick="closeModal('compViewModal')">×</button>
@@ -1615,6 +2179,50 @@ td{
         </div>
         <div id="compViewBody"></div>
         <div class="post-footer-credit">Matchline • Created by Sibonelo Innocent Kheswa</div>
+    </div>
+</div>
+
+<!-- =========================================================
+     FULL TOURNAMENT SHOWCASE / PRESENTATION MODE
+     ========================================================= -->
+<div id="showcaseModal" class="showcase-modal" aria-hidden="true">
+    <div class="showcase-topbar">
+        <div class="showcase-title-group">
+            <div class="brand-icon" style="width:32px;height:32px;font-size:.9rem;">🏆</div>
+            <div style="min-width:0;">
+                <h3 id="showcaseTitle">Tournament Showcase</h3>
+                <div id="showcaseSubtitle" style="font-size:.68rem;color:var(--muted);">MATCHLINE PRESENTATION</div>
+            </div>
+        </div>
+        <div class="showcase-controls">
+            <button type="button" id="showcaseFitBtn" class="btn btn-dark btn-small" onclick="toggleShowcaseFit()">🔍 Fit Bracket</button>
+            <button type="button" class="btn btn-primary btn-small" onclick="exportBracketImage(activeShowcaseCompId)">🖼️ Export Bracket</button>
+            <button type="button" id="showcaseChampExportBtn" class="btn btn-gold btn-small hidden" onclick="exportChampionImage(activeShowcaseCompId)">🏆 Export Champion</button>
+            <button type="button" class="close" onclick="closeTournamentShowcase()">×</button>
+        </div>
+    </div>
+    <div class="showcase-body" id="showcaseBody"></div>
+    <div class="showcase-footer">MATCHLINE • Esports &amp; Football Competition Platform • Created by Sibonelo Innocent Kheswa</div>
+</div>
+
+<!-- =========================================================
+     IMAGE EXPORT PREVIEW / MOBILE SHARE FALLBACK MODAL
+     ========================================================= -->
+<div id="imagePreviewModal" class="modal modal-wide" style="z-index:1400;">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="imagePreviewTitle">🖼️ Exported Image</h3>
+            <button type="button" class="close" onclick="closeModal('imagePreviewModal')">×</button>
+        </div>
+        <div style="text-align:center;">
+            <img id="imagePreviewImg" alt="Matchline Export" style="max-width:100%;max-height:65vh;border-radius:12px;border:1px solid var(--border);background:#050b14;">
+            <p style="color:var(--muted);font-size:.74rem;margin-top:10px;">Tap Download or Share below (or press and hold the image to save).</p>
+        </div>
+        <div class="modal-actions" style="justify-content:center;flex-wrap:wrap;">
+            <button type="button" id="imagePreviewShareBtn" class="btn btn-purple hidden" onclick="sharePreviewImage()">📤 Share</button>
+            <a id="imagePreviewDownloadLink" class="btn btn-success" download="matchline-export.png">⬇️ Download PNG</a>
+            <button type="button" class="btn btn-dark" onclick="closeModal('imagePreviewModal')">Close</button>
+        </div>
     </div>
 </div>
 
@@ -1669,6 +2277,12 @@ const STORAGE_KEY = "MATCHLINE_V1_DATA";
 let activeViewCompId = null;
 let activeSubtab = "overview";
 let postViewEnabled = false;
+let activeShowcaseCompId = null;
+let showcaseFitEnabled = false;
+let lastExportBlob = null;
+let lastExportFilename = "matchline-export.png";
+let lastExportTitle = "Matchline Export";
+let lastExportObjectUrl = null;
 
 function createDatabase(){
     return {
@@ -1779,6 +2393,10 @@ document.addEventListener("click", e=>{
 
 document.addEventListener("keydown", e=>{
     if(e.key === "Escape"){
+        if(document.getElementById("showcaseModal").classList.contains("show")){
+            closeTournamentShowcase();
+            return;
+        }
         document.querySelectorAll(".modal.show").forEach(m=>{
             m.classList.remove("show");
             if(m.id === "compViewModal"){
@@ -2349,6 +2967,7 @@ function checkGroupStageCompletion(comp){
             if(!hasPlayedKo){
                 comp.knockoutTies = [];
                 comp.champion = null;
+                comp.completedAt = null;
                 comp.status = "active";
             }
         }
@@ -2432,6 +3051,7 @@ function advanceTournamentKnockouts(comp){
         if(!allResolved){
             comp.knockoutTies = comp.knockoutTies.filter(t=>t.round <= rNum);
             comp.champion = null;
+            comp.completedAt = null;
             comp.status = "active";
             return;
         }
@@ -2441,6 +3061,7 @@ function advanceTournamentKnockouts(comp){
             comp.knockoutTies = comp.knockoutTies.filter(t=>t.round <= rNum);
             comp.champion = winners[0];
             comp.status = "completed";
+            if(!comp.completedAt) comp.completedAt = new Date().toISOString();
             return;
         }
 
@@ -2504,8 +3125,10 @@ function advanceTournamentKnockouts(comp){
     if(finalRoundTies.length === 1 && (finalRoundTies[0].status === "completed" || finalRoundTies[0].status === "bye") && finalRoundTies[0].winner){
         comp.champion = finalRoundTies[0].winner;
         comp.status = "completed";
+        if(!comp.completedAt) comp.completedAt = new Date().toISOString();
     }else{
         comp.champion = null;
+        comp.completedAt = null;
         comp.status = "active";
     }
 }
@@ -2929,8 +3552,999 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
     closeModal("scoreModal");
     renderAll();
     if(activeViewCompId === comp.id) renderCompetitionViewer(comp.id);
+    if(activeShowcaseCompId === comp.id) renderTournamentShowcase(comp.id);
     toast("Result saved.");
 });
+
+/* =========================================================
+   ESPORTS KNOCKOUT BRACKET & CHAMPIONSHIP PRESENTATION
+   ========================================================= */
+
+function getEsportsRoundLabel(roundTies, fallbackName){
+    if(!roundTies || !roundTies.length) return fallbackName || "Round";
+    const count = roundTies.length;
+    if(count === 1 || roundTies[0].isFinal) return "Grand Final";
+    if(count === 2) return "Semi-Finals";
+    if(count === 4) return "Quarter-Finals";
+    if(count === 8) return "Round of 16";
+    if(count === 16) return "Round of 32";
+    if(count === 32) return "Round of 64";
+    return fallbackName || "Knockout Round";
+}
+
+function getTieAggregate(tie){
+    let agg1 = 0, agg2 = 0;
+    (tie.legs || []).forEach(l=>{
+        if(l.status !== "completed") return;
+        if(l.home === tie.player1){ agg1 += l.homeScore; agg2 += l.awayScore; }
+        else { agg1 += l.awayScore; agg2 += l.homeScore; }
+    });
+    const hasScores = (tie.legs || []).some(l=>l.status === "completed");
+    return { agg1, agg2, hasScores };
+}
+
+function getTournamentFinalInfo(comp){
+    if(!comp || comp.mode !== "tournament" || comp.status !== "completed" || !comp.champion){
+        return null;
+    }
+    if(!Array.isArray(comp.knockoutTies) || !comp.knockoutTies.length){
+        return null;
+    }
+    const maxRound = Math.max(...comp.knockoutTies.map(t=>t.round));
+    const finalTies = comp.knockoutTies.filter(t=>t.round === maxRound);
+    if(finalTies.length !== 1) return null;
+
+    const finalTie = finalTies[0];
+    const isResolved = (finalTie.status === "completed" || finalTie.status === "bye") && finalTie.winner === comp.champion;
+    if(!isResolved) return null;
+
+    const runnerUpId = finalTie.player1 === comp.champion ? finalTie.player2 : finalTie.player1;
+    const champPlayer = findPlayer(comp.champion);
+    const { agg1, agg2, hasScores } = getTieAggregate(finalTie);
+
+    let champScore = null;
+    let runnerScore = null;
+    let finalScoreText = "Walkover";
+    if(hasScores){
+        champScore = finalTie.player1 === comp.champion ? agg1 : agg2;
+        runnerScore = finalTie.player1 === comp.champion ? agg2 : agg1;
+        finalScoreText = `${champScore} - ${runnerScore}`;
+    }
+
+    return {
+        championId: comp.champion,
+        championName: playerName(comp.champion),
+        championClan: champPlayer && champPlayer.clan && champPlayer.clan !== "Free Agent" ? champPlayer.clan : "",
+        runnerUpId,
+        runnerUpName: runnerUpId ? playerName(runnerUpId) : "Bye",
+        champScore,
+        runnerScore,
+        finalScoreText,
+        completedAt: comp.completedAt || null,
+        tournamentName: comp.name
+    };
+}
+
+function trophySVG(size=44){
+    return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="mlGoldGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fef3c7"/>
+                    <stop offset="45%" stop-color="#fbbf24"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+            </defs>
+            <path d="M18 12h28v13c0 8.5-6.2 15-14 15s-14-6.5-14-15V12z" fill="url(#mlGoldGrad)"/>
+            <path d="M18 16H9c0 8.5 4.2 13 9 13v-4c-2.6 0-4.6-2.3-4.9-5.5H18V16zm28 0h9c0 8.5-4.2 13-9 13v-4c2.6 0 4.6-2.3 4.9-5.5H46V16z" fill="#f59e0b"/>
+            <rect x="28" y="39" width="8" height="10" rx="1.5" fill="#d97706"/>
+            <rect x="21" y="49" width="22" height="5" rx="2.5" fill="url(#mlGoldGrad)"/>
+            <rect x="17" y="54" width="30" height="4" rx="2" fill="#92400e"/>
+        </svg>
+    `;
+}
+
+function renderChampionshipPresentationHTML(comp, inShowcase=false){
+    const info = getTournamentFinalInfo(comp);
+    if(!info) return "";
+
+    const confettiColors = ["#fbbf24","#38bdf8","#34d399","#f59e0b","#fde68a"];
+    const confettiBits = Array.from({length: 14}, (_, i)=>{
+        const left = (i * 7 + 4) % 96;
+        const delay = ((i % 7) * 0.55).toFixed(2);
+        const dur = (3.6 + (i % 4) * 0.6).toFixed(2);
+        const col = confettiColors[i % confettiColors.length];
+        return `<i style="left:${left}%;background:${col};animation-delay:${delay}s;animation-duration:${dur}s;"></i>`;
+    }).join("");
+
+    const dateMeta = info.completedAt
+        ? `<span>Completed: <strong>${escapeHTML(formatDate(info.completedAt))}</strong></span>`
+        : "";
+
+    return `
+        <div class="champ-showcase">
+            <div class="champ-confetti">${confettiBits}</div>
+            <div class="champ-content">
+                <div class="champ-trophy-wrap">${trophySVG(46)}</div>
+                <div class="champ-status-badge">👑 Championship Confirmed</div>
+                <div class="champ-title">CHAMPIONS</div>
+                <div class="champ-winner-name">${escapeHTML(info.championName)}</div>
+                ${info.championClan ? `<div class="champ-winner-clan">${escapeHTML(info.championClan)}</div>` : `<div style="margin-bottom:10px;"></div>`}
+
+                <div class="champ-final-box">
+                    <div class="champ-final-side">
+                        <small>Champion</small>
+                        <strong style="color:#fde68a;">${escapeHTML(info.championName)}</strong>
+                    </div>
+                    <div class="champ-final-score">${escapeHTML(info.finalScoreText)}</div>
+                    <div class="champ-final-side">
+                        <small>Runner-Up</small>
+                        <strong style="color:#cbd5e1;">${escapeHTML(info.runnerUpName)}</strong>
+                    </div>
+                </div>
+
+                <div class="champ-meta">
+                    <span>Tournament: <strong>${escapeHTML(info.tournamentName)}</strong></span>
+                    ${dateMeta}
+                    <span>Platform: <strong>MATCHLINE</strong></span>
+                </div>
+
+                <div class="champ-actions">
+                    <button type="button" class="btn btn-gold btn-small" onclick="exportChampionImage('${comp.id}')">🏆 Export Champion Image</button>
+                    <button type="button" class="btn btn-primary btn-small" onclick="exportBracketImage('${comp.id}')">🖼️ Export Full Bracket</button>
+                    ${!inShowcase ? `<button type="button" class="btn btn-purple btn-small admin-only" onclick="openTournamentShowcase('${comp.id}')">🎬 Full Showcase</button>` : ""}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function getOrderedKnockoutRounds(comp){
+    const byRound = {};
+    (comp.knockoutTies || []).forEach(t=>{
+        if(!byRound[t.round]) byRound[t.round] = [];
+        byRound[t.round].push(t);
+    });
+    return Object.keys(byRound).sort((a,b)=>Number(a)-Number(b)).map(rNum=>{
+        const ties = byRound[rNum];
+        return {
+            round: Number(rNum),
+            label: getEsportsRoundLabel(ties, ties[0]?.roundName),
+            ties
+        };
+    });
+}
+
+function renderEsportsBracketHTML(comp, options={}){
+    const presentationMode = Boolean(options.presentationMode);
+    const containerId = options.containerId || "esportsBracketHub";
+    const rounds = getOrderedKnockoutRounds(comp);
+    if(!rounds.length) return "";
+
+    const finalInfo = getTournamentFinalInfo(comp);
+
+    let roundsHTML = rounds.map((r, rIdx)=>{
+        const isFinalRound = r.ties.length === 1 && (r.ties[0].isFinal || rIdx === rounds.length - 1);
+        const tiesHTML = r.ties.map((tie, tIdx)=>{
+            const p1 = tie.player1 ? playerName(tie.player1) : "BYE";
+            const p2 = tie.player2 ? playerName(tie.player2) : "BYE";
+            const { agg1, agg2, hasScores } = getTieAggregate(tie);
+            const p1Win = Boolean(tie.winner && tie.winner === tie.player1);
+            const p2Win = Boolean(tie.winner && tie.winner === tie.player2);
+            const p1Elim = Boolean(tie.winner && tie.player1 && tie.winner !== tie.player1);
+            const p2Elim = Boolean(tie.winner && tie.player2 && tie.winner !== tie.player2);
+
+            const statusLabel = tie.status === "completed"
+                ? (tie.isFinal ? "FINAL DECIDED" : "ADVANCING")
+                : tie.status === "bye" ? "BYE" : "LIVE / PENDING";
+
+            const statusCls = tie.status === "completed"
+                ? (tie.isFinal ? "final-done" : "done")
+                : "";
+
+            const legChips = (tie.legs || []).map((l, idx)=>{
+                if(l.status === "bye") return `<span class="eb-leg-chip">Auto-Advance</span>`;
+                const hName = playerName(l.home);
+                const aName = playerName(l.away);
+                const scoreText = l.status === "completed" ? `${l.homeScore}-${l.awayScore}` : "Pending";
+                const actionBtn = presentationMode ? "" : (
+                    l.status === "pending"
+                        ? `<button class="btn btn-success btn-small admin-only" style="padding:2px 7px;min-height:22px;font-size:.64rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Leg ${l.leg}</button>`
+                        : `<button class="btn btn-dark btn-small admin-only" style="padding:2px 7px;min-height:22px;font-size:.64rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Edit L${l.leg}</button>`
+                );
+                return `<span class="eb-leg-chip" title="${escapeHTML(hName)} vs ${escapeHTML(aName)}">L${l.leg}: <strong>${scoreText}</strong></span>${actionBtn}`;
+            }).join("");
+
+            return `
+                <div class="eb-tie ${tie.isFinal ? "is-final" : ""} ${tie.winner ? "is-decided" : ""}" data-round-idx="${rIdx}" data-tie-idx="${tIdx}">
+                    <div class="eb-tie-top">
+                        <span>${tie.isFinal ? "🏆 GRAND FINAL" : `TWO-LEG TIE`}</span>
+                        <span class="eb-status-pill ${statusCls}">${statusLabel}</span>
+                    </div>
+                    <div class="eb-team ${p1Win ? "is-winner" : ""} ${p1Elim ? "is-eliminated" : ""} ${!tie.player1 ? "is-bye" : ""}">
+                        <div class="eb-team-name">
+                            ${p1Win ? "<span>👑</span>" : ""}
+                            <span>${escapeHTML(p1)}</span>
+                        </div>
+                        <div class="eb-team-score">${!tie.player1 ? "—" : hasScores ? agg1 : "-"}</div>
+                    </div>
+                    <div class="eb-team ${p2Win ? "is-winner" : ""} ${p2Elim ? "is-eliminated" : ""} ${!tie.player2 ? "is-bye" : ""}">
+                        <div class="eb-team-name">
+                            ${p2Win ? "<span>👑</span>" : ""}
+                            <span>${escapeHTML(p2)}</span>
+                        </div>
+                        <div class="eb-team-score">${!tie.player2 ? "—" : hasScores ? agg2 : "-"}</div>
+                    </div>
+                    <div class="eb-legs-bar">${legChips}</div>
+                </div>
+            `;
+        }).join("");
+
+        return `
+            <div class="eb-round">
+                <div class="eb-round-head ${isFinalRound ? "is-final-head" : ""}">
+                    <span>${escapeHTML(r.label)}</span>
+                    <small>${r.ties.length} ${r.ties.length === 1 ? "Match" : "Ties"}</small>
+                </div>
+                <div class="eb-ties">${tiesHTML}</div>
+            </div>
+        `;
+    }).join("");
+
+    const champNodeHTML = `
+        <div class="eb-round eb-champion-col">
+            <div class="eb-round-head is-final-head">
+                <span>Champion</span>
+                <small>Title</small>
+            </div>
+            <div class="eb-ties">
+                <div class="eb-champion-node ${finalInfo ? "" : "pending-champ"}" data-champion-node="1">
+                    <div style="margin-bottom:8px;">${trophySVG(36)}</div>
+                    <small>${finalInfo ? "TOURNAMENT WINNER" : "AWAITING FINAL"}</small>
+                    <strong>${finalInfo ? escapeHTML(finalInfo.championName) : "TBD"}</strong>
+                    ${finalInfo ? `<div style="font-size:.7rem;color:#fcd34d;margin-top:6px;font-weight:700;">Final: ${escapeHTML(finalInfo.finalScoreText)}</div>` : ""}
+                </div>
+            </div>
+        </div>
+    `;
+
+    return `
+        <div class="esports-bracket-wrap" id="${containerId}">
+            <div class="esports-bracket-inner">
+                <svg class="eb-svg-lines"></svg>
+                ${roundsHTML}
+                ${champNodeHTML}
+            </div>
+        </div>
+    `;
+}
+
+function drawBracketConnectors(wrapEl){
+    if(!wrapEl) return;
+    const inner = wrapEl.querySelector(".esports-bracket-inner");
+    const svg = wrapEl.querySelector(".eb-svg-lines");
+    if(!inner || !svg) return;
+
+    const innerRect = inner.getBoundingClientRect();
+    const scaleX = inner.offsetWidth ? (innerRect.width / inner.offsetWidth) : 1;
+    const scaleY = inner.offsetHeight ? (innerRect.height / inner.offsetHeight) : 1;
+
+    const w = inner.scrollWidth;
+    const h = inner.scrollHeight;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+
+    const ties = [...inner.querySelectorAll(".eb-tie")];
+    const byRound = {};
+    ties.forEach(el=>{
+        const r = Number(el.dataset.roundIdx);
+        const t = Number(el.dataset.tieIdx);
+        if(!byRound[r]) byRound[r] = {};
+        byRound[r][t] = el;
+    });
+
+    const paths = [];
+    const roundKeys = Object.keys(byRound).map(Number).sort((a,b)=>a-b);
+
+    roundKeys.forEach(rIdx=>{
+        const nextRoundMap = byRound[rIdx + 1];
+        if(!nextRoundMap) return;
+
+        Object.keys(byRound[rIdx]).forEach(tKey=>{
+            const tIdx = Number(tKey);
+            const fromEl = byRound[rIdx][tIdx];
+            const toEl = nextRoundMap[Math.floor(tIdx / 2)];
+            if(!fromEl || !toEl) return;
+
+            const fr = fromEl.getBoundingClientRect();
+            const tr = toEl.getBoundingClientRect();
+            const x1 = (fr.right - innerRect.left) / scaleX;
+            const y1 = (fr.top + fr.height / 2 - innerRect.top) / scaleY;
+            const x2 = (tr.left - innerRect.left) / scaleX;
+            const y2 = (tr.top + tr.height / 2 - innerRect.top) / scaleY;
+            const midX = x1 + (x2 - x1) / 2;
+
+            const decided = fromEl.classList.contains("is-decided");
+            const stroke = decided ? "#10b981" : "#2b4366";
+            const strokeW = decided ? "2.2" : "1.6";
+            paths.push(`<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} H ${midX.toFixed(1)} V ${y2.toFixed(1)} H ${x2.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" opacity="${decided ? "0.9" : "0.65"}"/>`);
+        });
+    });
+
+    const lastRoundIdx = roundKeys[roundKeys.length - 1];
+    const finalEl = byRound[lastRoundIdx]?.[0];
+    const champEl = inner.querySelector("[data-champion-node]");
+    if(finalEl && champEl){
+        const fr = finalEl.getBoundingClientRect();
+        const cr = champEl.getBoundingClientRect();
+        const x1 = (fr.right - innerRect.left) / scaleX;
+        const y1 = (fr.top + fr.height / 2 - innerRect.top) / scaleY;
+        const x2 = (cr.left - innerRect.left) / scaleX;
+        const y2 = (cr.top + cr.height / 2 - innerRect.top) / scaleY;
+        const midX = x1 + (x2 - x1) / 2;
+        const decided = !champEl.classList.contains("pending-champ");
+        const stroke = decided ? "#fbbf24" : "#2b4366";
+        paths.push(`<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} H ${midX.toFixed(1)} V ${y2.toFixed(1)} H ${x2.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${decided ? "2.6" : "1.6"}" stroke-linecap="round" stroke-linejoin="round" opacity="${decided ? "0.95" : "0.6"}"/>`);
+    }
+
+    svg.innerHTML = paths.join("");
+}
+
+function scheduleBracketConnectors(){
+    requestAnimationFrame(()=>{
+        drawBracketConnectors(document.getElementById("esportsBracketHub"));
+        drawBracketConnectors(document.getElementById("esportsBracketShowcase"));
+    });
+}
+
+window.addEventListener("resize", ()=>{
+    if(document.getElementById("compViewModal").classList.contains("show") ||
+       document.getElementById("showcaseModal").classList.contains("show")){
+        scheduleBracketConnectors();
+    }
+});
+
+function openTournamentShowcase(compId){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    if(!comp || comp.mode !== "tournament") return;
+    activeShowcaseCompId = compId;
+    showcaseFitEnabled = false;
+    document.getElementById("showcaseFitBtn").textContent = "🔍 Fit Bracket";
+    renderTournamentShowcase(compId);
+    const modal = document.getElementById("showcaseModal");
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    scheduleBracketConnectors();
+}
+
+function closeTournamentShowcase(){
+    const modal = document.getElementById("showcaseModal");
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    activeShowcaseCompId = null;
+}
+
+function toggleShowcaseFit(){
+    const wrap = document.getElementById("esportsBracketShowcase");
+    if(!wrap) return;
+    const inner = wrap.querySelector(".esports-bracket-inner");
+    if(!inner) return;
+
+    showcaseFitEnabled = !showcaseFitEnabled;
+    const btn = document.getElementById("showcaseFitBtn");
+    if(showcaseFitEnabled){
+        const availW = Math.max(280, wrap.clientWidth - 20);
+        const naturalW = inner.scrollWidth;
+        const scale = Math.min(1, availW / naturalW);
+        inner.style.transform = `scale(${scale.toFixed(3)})`;
+        wrap.style.minHeight = `${Math.ceil(inner.scrollHeight * scale) + 32}px`;
+        btn.textContent = "🔎 100% Zoom";
+    }else{
+        inner.style.transform = "";
+        wrap.style.minHeight = "";
+        btn.textContent = "🔍 Fit Bracket";
+    }
+    scheduleBracketConnectors();
+}
+
+function renderTournamentShowcase(compId){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    if(!comp) return;
+
+    const finalInfo = getTournamentFinalInfo(comp);
+    document.getElementById("showcaseTitle").textContent = comp.name;
+    document.getElementById("showcaseSubtitle").textContent = finalInfo
+        ? `CHAMPION CROWNED • ${comp.participants.length} PARTICIPANTS`
+        : `${comp.stageMode === "groups_ko" ? "GROUPS + KNOCKOUTS" : "STRAIGHT KNOCKOUT"} • ${comp.participants.length} PARTICIPANTS`;
+
+    const champExportBtn = document.getElementById("showcaseChampExportBtn");
+    champExportBtn.classList.toggle("hidden", !finalInfo);
+
+    const body = document.getElementById("showcaseBody");
+    let html = "";
+
+    if(finalInfo){
+        html += renderChampionshipPresentationHTML(comp, true);
+    }
+
+    if(!comp.knockoutTies || !comp.knockoutTies.length){
+        html += `
+            <div class="card empty">
+                <div class="empty-icon">⚔️</div>
+                <strong>Knockout Bracket Not Yet Seeded</strong>
+                <p>Complete all group stage matches in the Competition Hub to unlock the full knockout bracket.</p>
+            </div>
+        `;
+    }else{
+        html += renderEsportsBracketHTML(comp, {
+            presentationMode: true,
+            containerId: "esportsBracketShowcase"
+        });
+    }
+
+    body.innerHTML = html;
+    scheduleBracketConnectors();
+}
+
+/* =========================================================
+   CANVAS IMAGE EXPORTS (COMPLETE BRACKET & CHAMPION CARD)
+   ========================================================= */
+
+function roundRectPath(ctx, x, y, w, h, r){
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+}
+
+function truncateCanvasText(ctx, text, maxWidth){
+    const str = String(text ?? "");
+    if(ctx.measureText(str).width <= maxWidth) return str;
+    let out = str;
+    while(out.length > 1 && ctx.measureText(out + "...").width > maxWidth){
+        out = out.slice(0, -1);
+    }
+    return out + "...";
+}
+
+function drawCanvasTrophy(ctx, cx, cy, scale=1){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    const grad = ctx.createLinearGradient(-24, -30, 24, 30);
+    grad.addColorStop(0, "#fef3c7");
+    grad.addColorStop(0.5, "#fbbf24");
+    grad.addColorStop(1, "#b45309");
+
+    // Handles
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(-18, -8, 9, Math.PI * 0.5, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(18, -8, 9, Math.PI * 1.5, Math.PI * 0.5);
+    ctx.stroke();
+
+    // Cup body
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-18, -24);
+    ctx.lineTo(18, -24);
+    ctx.lineTo(14, 0);
+    ctx.quadraticCurveTo(0, 14, -14, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stem & Base
+    ctx.fillStyle = "#d97706";
+    ctx.fillRect(-4, 8, 8, 12);
+    ctx.fillStyle = grad;
+    roundRectPath(ctx, -14, 20, 28, 6, 3);
+    ctx.fill();
+    ctx.fillStyle = "#92400e";
+    roundRectPath(ctx, -19, 26, 38, 5, 2.5);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function downloadOrShareCanvas(canvas, filename, title){
+    lastExportFilename = filename;
+    lastExportTitle = title;
+
+    canvas.toBlob(blob=>{
+        if(!blob){
+            toast("Could not generate PNG image.", "error");
+            return;
+        }
+        lastExportBlob = blob;
+        if(lastExportObjectUrl) URL.revokeObjectURL(lastExportObjectUrl);
+        lastExportObjectUrl = URL.createObjectURL(blob);
+
+        try{
+            const a = document.createElement("a");
+            a.href = lastExportObjectUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            toast("Image downloaded!");
+        }catch(e){
+            openImagePreviewModal(lastExportObjectUrl, filename, title);
+        }
+
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+        if(isMobile){
+            openImagePreviewModal(lastExportObjectUrl, filename, title);
+        }
+    }, "image/png");
+}
+
+function openImagePreviewModal(dataUrl, filename, title){
+    document.getElementById("imagePreviewTitle").textContent = title || "🖼️ Exported Image";
+    document.getElementById("imagePreviewImg").src = dataUrl;
+    const dl = document.getElementById("imagePreviewDownloadLink");
+    dl.href = dataUrl;
+    dl.download = filename;
+
+    const shareBtn = document.getElementById("imagePreviewShareBtn");
+    const canShareFiles = Boolean(navigator.share && navigator.canShare && lastExportBlob);
+    shareBtn.classList.toggle("hidden", !canShareFiles);
+    openModal("imagePreviewModal", false);
+}
+
+async function sharePreviewImage(){
+    if(!lastExportBlob || !navigator.share) return;
+    try{
+        const file = new File([lastExportBlob], lastExportFilename, { type: "image/png" });
+        if(navigator.canShare({ files: [file] })){
+            await navigator.share({
+                title: lastExportTitle,
+                text: `${lastExportTitle} — Matchline`,
+                files: [file]
+            });
+            return;
+        }
+    }catch(e){
+        if(e && e.name === "AbortError") return;
+    }
+    toast("Use Download PNG or press & hold the image to save.", "error");
+}
+
+function exportBracketImage(compId){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    if(!comp || comp.mode !== "tournament"){
+        return toast("Tournament not found.", "error");
+    }
+    const rounds = getOrderedKnockoutRounds(comp);
+    if(!rounds.length){
+        return toast("Complete group stage first to export the knockout bracket.", "error");
+    }
+
+    const finalInfo = getTournamentFinalInfo(comp);
+    const scale = 2;
+    const padX = 54;
+    const headerH = 128;
+    const footerH = 64;
+    const colW = 280;
+    const colGap = 56;
+    const champColW = 240;
+    const cardH = 114;
+    const minCardGap = 24;
+
+    const maxTies = Math.max(...rounds.map(r=>r.ties.length));
+    const bracketH = Math.max(360, maxTies * (cardH + minCardGap));
+    const width = padX * 2 + rounds.length * (colW + colGap) + champColW;
+    const height = headerH + bracketH + footerH;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    // Background
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, "#050b14");
+    bgGrad.addColorStop(0.55, "#091526");
+    bgGrad.addColorStop(1, "#07111f");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    const glowBlue = ctx.createRadialGradient(width * 0.2, 120, 20, width * 0.2, 120, 480);
+    glowBlue.addColorStop(0, "rgba(59,130,246,0.16)");
+    glowBlue.addColorStop(1, "transparent");
+    ctx.fillStyle = glowBlue;
+    ctx.fillRect(0, 0, width, height);
+
+    const glowGold = ctx.createRadialGradient(width - 180, height * 0.5, 20, width - 180, height * 0.5, 420);
+    glowGold.addColorStop(0, "rgba(245,158,11,0.12)");
+    glowGold.addColorStop(1, "transparent");
+    ctx.fillStyle = glowGold;
+    ctx.fillRect(0, 0, width, height);
+
+    // Header
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "800 13px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("⚽ MATCHLINE • KNOCKOUT BRACKET", padX, 42);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 32px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, comp.name, width - padX * 2 - 220), padX, 82);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    const subText = `${comp.stageMode === "groups_ko" ? "Group Stage + Knockouts" : "Straight Knockout"} • ${comp.participants.length} Participants`;
+    ctx.fillText(subText, padX, 108);
+
+    // Status pill top-right
+    const statusText = finalInfo ? "CHAMPION CROWNED" : "IN PROGRESS";
+    ctx.font = "800 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    const pillW = ctx.measureText(statusText).width + 28;
+    roundRectPath(ctx, width - padX - pillW, 44, pillW, 30, 15);
+    ctx.fillStyle = finalInfo ? "rgba(245,158,11,0.18)" : "rgba(59,130,246,0.18)";
+    ctx.fill();
+    ctx.strokeStyle = finalInfo ? "rgba(245,158,11,0.65)" : "rgba(59,130,246,0.55)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = finalInfo ? "#fde68a" : "#93c5fd";
+    ctx.fillText(statusText, width - padX - pillW + 14, 63);
+
+    // Compute positions for every tie
+    const positions = [];
+    const roundStartY = headerH + 44;
+    const tiesAreaH = bracketH - 52;
+
+    rounds.forEach((r, rIdx)=>{
+        const x = padX + rIdx * (colW + colGap);
+        const isFinalRound = r.ties.length === 1 && (r.ties[0].isFinal || rIdx === rounds.length - 1);
+
+        // Round Header
+        roundRectPath(ctx, x, headerH, colW, 30, 8);
+        ctx.fillStyle = isFinalRound ? "rgba(245,158,11,0.16)" : "#0d1b2f";
+        ctx.fill();
+        ctx.strokeStyle = isFinalRound ? "rgba(245,158,11,0.55)" : "#243957";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = isFinalRound ? "#fcd34d" : "#93c5fd";
+        ctx.font = "800 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(r.label.toUpperCase(), x + 12, headerH + 19);
+
+        const slotH = tiesAreaH / r.ties.length;
+        positions[rIdx] = [];
+        r.ties.forEach((tie, tIdx)=>{
+            const cy = roundStartY + slotH * (tIdx + 0.5);
+            const y = cy - cardH / 2;
+            positions[rIdx][tIdx] = { x, y, w: colW, h: cardH, cy, tie };
+        });
+    });
+
+    // Champion node position
+    const champX = padX + rounds.length * (colW + colGap);
+    const champCy = roundStartY + tiesAreaH / 2;
+    const champCardH = 148;
+    const champY = champCy - champCardH / 2;
+
+    roundRectPath(ctx, champX, headerH, champColW, 30, 8);
+    ctx.fillStyle = "rgba(245,158,11,0.16)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(245,158,11,0.55)";
+    ctx.stroke();
+    ctx.fillStyle = "#fcd34d";
+    ctx.font = "800 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("CHAMPION", champX + 12, headerH + 19);
+
+    // Connector Lines
+    for(let rIdx = 0; rIdx < rounds.length - 1; rIdx++){
+        positions[rIdx].forEach((from, tIdx)=>{
+            const to = positions[rIdx + 1][Math.floor(tIdx / 2)];
+            if(!to) return;
+            const x1 = from.x + from.w;
+            const y1 = from.cy;
+            const x2 = to.x;
+            const y2 = to.cy;
+            const midX = x1 + (x2 - x1) / 2;
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(midX, y1);
+            ctx.lineTo(midX, y2);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = from.tie.winner ? "#10b981" : "#273e61";
+            ctx.lineWidth = from.tie.winner ? 2.2 : 1.5;
+            ctx.stroke();
+        });
+    }
+
+    // Final to Champion connector
+    const lastPos = positions[rounds.length - 1]?.[0];
+    if(lastPos){
+        const x1 = lastPos.x + lastPos.w;
+        const y1 = lastPos.cy;
+        const x2 = champX;
+        const y2 = champCy;
+        const midX = x1 + (x2 - x1) / 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(midX, y1);
+        ctx.lineTo(midX, y2);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = finalInfo ? "#fbbf24" : "#273e61";
+        ctx.lineWidth = finalInfo ? 2.6 : 1.5;
+        ctx.stroke();
+    }
+
+    // Draw Tie Cards
+    positions.forEach(roundList=>{
+        roundList.forEach(pos=>{
+            const { x, y, w, h, tie } = pos;
+            const isFinal = Boolean(tie.isFinal);
+            const { agg1, agg2, hasScores } = getTieAggregate(tie);
+
+            roundRectPath(ctx, x, y, w, h, 11);
+            ctx.fillStyle = isFinal ? "#16192b" : "#0e1b30";
+            ctx.fill();
+            ctx.strokeStyle = isFinal ? "rgba(245,158,11,0.65)" : (tie.winner ? "rgba(16,185,129,0.5)" : "#243957");
+            ctx.lineWidth = isFinal ? 1.6 : 1.1;
+            ctx.stroke();
+
+            // Top label
+            ctx.fillStyle = isFinal ? "#fbbf24" : "#94a3b8";
+            ctx.font = "800 10px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+            ctx.fillText(isFinal ? "🏆 GRAND FINAL" : "TWO-LEG TIE", x + 12, y + 18);
+
+            const drawTeamRow = (pid, score, isWin, isElim, rowY)=>{
+                const name = pid ? playerName(pid) : "BYE";
+                roundRectPath(ctx, x + 10, rowY, w - 20, 28, 7);
+                ctx.fillStyle = isWin
+                    ? (isFinal ? "rgba(245,158,11,0.2)" : "rgba(16,185,129,0.16)")
+                    : "rgba(8,19,34,0.85)";
+                ctx.fill();
+                ctx.strokeStyle = isWin
+                    ? (isFinal ? "rgba(245,158,11,0.65)" : "rgba(16,185,129,0.55)")
+                    : "rgba(36,57,87,0.7)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.save();
+                if(isElim) ctx.globalAlpha = 0.45;
+                ctx.fillStyle = isWin ? "#ffffff" : (pid ? "#e2e8f0" : "#64748b");
+                ctx.font = (isWin ? "800 " : "600 ") + "12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+                const prefix = isWin ? "👑 " : "";
+                ctx.fillText(truncateCanvasText(ctx, prefix + name, w - 78), x + 18, rowY + 18);
+
+                ctx.fillStyle = isWin ? (isFinal ? "#fde68a" : "#6ee7b7") : "#cbd5e1";
+                ctx.font = "900 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+                const scText = !pid ? "—" : hasScores ? String(score) : "-";
+                const scW = ctx.measureText(scText).width;
+                ctx.fillText(scText, x + w - 22 - scW, rowY + 18);
+                ctx.restore();
+            };
+
+            drawTeamRow(
+                tie.player1,
+                agg1,
+                Boolean(tie.winner && tie.winner === tie.player1),
+                Boolean(tie.winner && tie.player1 && tie.winner !== tie.player1),
+                y + 26
+            );
+            drawTeamRow(
+                tie.player2,
+                agg2,
+                Boolean(tie.winner && tie.winner === tie.player2),
+                Boolean(tie.winner && tie.player2 && tie.winner !== tie.player2),
+                y + 59
+            );
+
+            // Leg summary footer
+            const legSummary = (tie.legs || []).map(l=>{
+                if(l.status === "bye") return "Auto-Advance";
+                return `L${l.leg}: ${l.status === "completed" ? `${l.homeScore}-${l.awayScore}` : "Pending"}`;
+            }).join("  •  ");
+            ctx.fillStyle = "#64748b";
+            ctx.font = "600 10px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+            ctx.fillText(truncateCanvasText(ctx, legSummary, w - 24), x + 12, y + 103);
+        });
+    });
+
+    // Draw Champion Node
+    roundRectPath(ctx, champX, champY, champColW, champCardH, 14);
+    ctx.fillStyle = finalInfo ? "#18140a" : "#0d192b";
+    ctx.fill();
+    ctx.strokeStyle = finalInfo ? "rgba(245,158,11,0.75)" : "#243957";
+    ctx.lineWidth = finalInfo ? 1.8 : 1.1;
+    ctx.stroke();
+
+    drawCanvasTrophy(ctx, champX + champColW / 2, champY + 42, 0.72);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = finalInfo ? "#fbbf24" : "#64748b";
+    ctx.font = "900 10px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(finalInfo ? "TOURNAMENT WINNER" : "AWAITING FINAL", champX + champColW / 2, champY + 84);
+
+    ctx.fillStyle = finalInfo ? "#ffffff" : "#94a3b8";
+    ctx.font = "900 17px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, finalInfo ? finalInfo.championName : "TBD", champColW - 24), champX + champColW / 2, champY + 110);
+
+    if(finalInfo){
+        ctx.fillStyle = "#fcd34d";
+        ctx.font = "700 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(`Final: ${finalInfo.finalScoreText}`, champX + champColW / 2, champY + 132);
+    }
+    ctx.textAlign = "left";
+
+    // Footer
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("MATCHLINE • Esports & Football Competition Platform • Created by Sibonelo Innocent Kheswa", padX, height - 24);
+
+    const safeName = (comp.name || "tournament").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    downloadOrShareCanvas(canvas, `${safeName}-bracket.png`, `${comp.name} — Knockout Bracket`);
+}
+
+function exportChampionImage(compId){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    const info = getTournamentFinalInfo(comp);
+    if(!info){
+        return toast("Champion is not confirmed yet.", "error");
+    }
+
+    const width = 1080;
+    const height = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+
+    // Dark Esports Background
+    const bg = ctx.createLinearGradient(0, 0, width, height);
+    bg.addColorStop(0, "#050a14");
+    bg.addColorStop(0.55, "#0b1629");
+    bg.addColorStop(1, "#181207");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    // Radial Gold Spotlight
+    const spot = ctx.createRadialGradient(width / 2, 340, 30, width / 2, 340, 520);
+    spot.addColorStop(0, "rgba(245,158,11,0.28)");
+    spot.addColorStop(0.5, "rgba(245,158,11,0.08)");
+    spot.addColorStop(1, "transparent");
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, width, height);
+
+    // Outer Gold Frame
+    roundRectPath(ctx, 42, 42, width - 84, height - 84, 28);
+    ctx.strokeStyle = "rgba(245,158,11,0.52)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    roundRectPath(ctx, 56, 56, width - 112, height - 112, 22);
+    ctx.strokeStyle = "rgba(56,189,248,0.18)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+
+    // Branding
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "900 22px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("⚽ MATCHLINE", width / 2, 118);
+
+    // Tournament Name
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, info.tournamentName.toUpperCase(), width - 180), width / 2, 168);
+
+    // Trophy Halo & Illustration
+    ctx.beginPath();
+    ctx.arc(width / 2, 345, 110, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(245,158,11,0.12)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(251,191,36,0.45)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawCanvasTrophy(ctx, width / 2, 345, 2.7);
+
+    // Status Pill
+    roundRectPath(ctx, width / 2 - 175, 495, 350, 42, 21);
+    ctx.fillStyle = "rgba(245,158,11,0.18)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(245,158,11,0.6)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "900 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("CHAMPIONSHIP CONFIRMED", width / 2, 522);
+
+    // CHAMPIONS Display Title
+    const titleGrad = ctx.createLinearGradient(0, 560, 0, 645);
+    titleGrad.addColorStop(0, "#fffbeb");
+    titleGrad.addColorStop(0.5, "#fcd34d");
+    titleGrad.addColorStop(1, "#d97706");
+    ctx.fillStyle = titleGrad;
+    ctx.font = "900 78px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("CHAMPIONS", width / 2, 628);
+
+    // Winner Name
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 62px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, info.championName, width - 160), width / 2, 728);
+
+    if(info.championClan){
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 24px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, info.championClan, width - 200), width / 2, 774);
+    }
+
+    // Grand Final Scoreboard Card
+    const boxW = 820;
+    const boxH = 190;
+    const boxX = (width - boxW) / 2;
+    const boxY = 835;
+    roundRectPath(ctx, boxX, boxY, boxW, boxH, 20);
+    ctx.fillStyle = "rgba(7,15,29,0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(245,158,11,0.42)";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "800 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("GRAND FINAL RESULT", width / 2, boxY + 38);
+
+    // Score Pill
+    roundRectPath(ctx, width / 2 - 90, boxY + 66, 180, 74, 14);
+    ctx.fillStyle = "rgba(245,158,11,0.16)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(245,158,11,0.5)";
+    ctx.stroke();
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "900 40px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(info.finalScoreText, width / 2, boxY + 116);
+
+    // Winner & Runner-up sides
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "700 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("CHAMPION", boxX + 165, boxY + 80);
+    ctx.fillText("RUNNER-UP", boxX + boxW - 165, boxY + 80);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 26px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, info.championName, 260), boxX + 165, boxY + 122);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "800 26px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, info.runnerUpName, 260), boxX + boxW - 165, boxY + 122);
+
+    // Date & Status Footer
+    let metaLine = "Status: Tournament Completed";
+    if(info.completedAt){
+        metaLine += `   •   Completed: ${formatDate(info.completedAt)}`;
+    }
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 20px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(metaLine, width / 2, 1110);
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("MATCHLINE • Created by Sibonelo Innocent Kheswa", width / 2, 1255);
+
+    const safeName = (comp.name || "tournament").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    downloadOrShareCanvas(canvas, `${safeName}-champion.png`, `${comp.name} — Champion`);
+}
 
 /* =========================================================
    COMPETITION VIEWER (TABLES, BRACKETS, POST MODE)
@@ -2982,6 +4596,8 @@ function renderCompetitionViewer(id){
     if(!comp) return;
 
     document.getElementById("compViewTitle").textContent = comp.name;
+    const showcaseBtn = document.getElementById("compShowcaseBtn");
+    if(showcaseBtn) showcaseBtn.classList.toggle("hidden", comp.mode !== "tournament");
     const body = document.getElementById("compViewBody");
 
     if(comp.mode === "league"){
@@ -3100,13 +4716,14 @@ function renderCompetitionViewer(id){
         tabs.push({ id:"knockout", label:"⚔️ Knockout Bracket" });
     }
     const currentTab = (comp.stageMode === "straight_ko") ? "knockout" : activeSubtab;
+    const finalInfo = getTournamentFinalInfo(comp);
 
-    const champBanner = comp.status === "completed" && comp.champion
-        ? `<div class="champion-banner"><small>🏆 Tournament Champion</small><strong>${escapeHTML(playerName(comp.champion))}</strong></div>`
+    const champSection = finalInfo
+        ? renderChampionshipPresentationHTML(comp, false)
         : "";
 
     let html = `
-        ${champBanner}
+        ${champSection}
         <div class="subtabs admin-only">
             ${tabs.map(t=>`<button class="subtab ${currentTab===t.id?'active':''}" onclick="viewCompetition('${comp.id}','${t.id}')">${t.label}</button>`).join("")}
         </div>
@@ -3139,63 +4756,26 @@ function renderCompetitionViewer(id){
         if(!comp.knockoutTies.length){
             html += `<div class="card empty"><strong>Knockout bracket unlocks after Group Stage</strong><p>Complete all group matches to seed the knockouts automatically.</p></div>`;
         }else{
-            const byRound = {};
-            comp.knockoutTies.forEach(t=>{
-                if(!byRound[t.round]) byRound[t.round] = { name: t.roundName, ties: [] };
-                byRound[t.round].ties.push(t);
+            html += `
+                <div class="bracket-toolbar admin-only">
+                    <div class="bracket-toolbar-info">
+                        🏆 Connected Knockout Bracket • ${comp.knockoutTies.length} Tie${comp.knockoutTies.length === 1 ? "" : "s"}
+                    </div>
+                    <div class="bracket-toolbar-actions">
+                        <button type="button" class="btn btn-purple btn-small" onclick="openTournamentShowcase('${comp.id}')">🎬 Full Showcase Mode</button>
+                        <button type="button" class="btn btn-primary btn-small" onclick="exportBracketImage('${comp.id}')">🖼️ Export Bracket PNG</button>
+                    </div>
+                </div>
+            `;
+            html += renderEsportsBracketHTML(comp, {
+                presentationMode: false,
+                containerId: "esportsBracketHub"
             });
-
-            html += `<div class="bracket">`;
-            Object.keys(byRound).sort((a,b)=>a-b).forEach(rNum=>{
-                const r = byRound[rNum];
-                html += `<div class="round"><div class="round-title">${escapeHTML(r.name)}</div>`;
-                r.ties.forEach(tie=>{
-                    const p1 = tie.player1 ? playerName(tie.player1) : "BYE";
-                    const p2 = tie.player2 ? playerName(tie.player2) : "BYE";
-                    let agg1 = 0, agg2 = 0;
-                    tie.legs.forEach(l=>{
-                        if(l.status !== "completed") return;
-                        if(l.home === tie.player1){ agg1 += l.homeScore; agg2 += l.awayScore; }
-                        else { agg1 += l.awayScore; agg2 += l.homeScore; }
-                    });
-                    const showAgg = tie.legs.some(l=>l.status==="completed");
-
-                    html += `
-                        <div class="tie-card">
-                            <div class="tie-head">
-                                <span>${tie.isFinal ? "Single-Leg Final" : "Two-Leg Tie"}</span>
-                                <span>${tie.status === "completed" ? "Decided" : tie.status === "bye" ? "Bye" : "In Progress"}</span>
-                            </div>
-                            <div class="tie-row ${tie.winner===tie.player1 ? 'winner' : ''}">
-                                <span>${escapeHTML(p1)}</span>
-                                <strong>${showAgg ? agg1 : "-"}</strong>
-                            </div>
-                            <div class="tie-row ${tie.winner===tie.player2 ? 'winner' : ''}">
-                                <span>${escapeHTML(p2)}</span>
-                                <strong>${showAgg ? agg2 : "-"}</strong>
-                            </div>
-                            <div class="leg-pills">
-                                ${tie.legs.map((l, idx)=>{
-                                    if(l.status === "bye") return `<span class="leg-pill">Auto-Advance</span>`;
-                                    const hName = playerName(l.home);
-                                    const aName = playerName(l.away);
-                                    const scoreText = l.status === "completed" ? `${l.homeScore}-${l.awayScore}` : "Pending";
-                                    const btn = l.status === "pending"
-                                        ? `<button class="btn btn-success btn-small admin-only" style="padding:3px 7px;min-height:24px;font-size:.68rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Leg ${l.leg}</button>`
-                                        : `<button class="btn btn-dark btn-small admin-only" style="padding:3px 7px;min-height:24px;font-size:.68rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Edit L${l.leg}</button>`;
-                                    return `<span class="leg-pill" title="${escapeHTML(hName)} vs ${escapeHTML(aName)}">Leg ${l.leg} (${escapeHTML(hName.slice(0,8))} v ${escapeHTML(aName.slice(0,8))}): <strong>${scoreText}</strong></span>${btn}`;
-                                }).join("")}
-                            </div>
-                        </div>
-                    `;
-                });
-                html += `</div>`;
-            });
-            html += `</div>`;
         }
     }
 
     body.innerHTML = html;
+    scheduleBracketConnectors();
 }
 
 function copyCompetitionSummary(){
@@ -3232,6 +4812,7 @@ function deleteCompetition(id){
     db.competitions = db.competitions.filter(c=>c.id!==id);
     saveDB(db);
     if(activeViewCompId === id) closeModal("compViewModal");
+    if(activeShowcaseCompId === id) closeTournamentShowcase();
     renderAll();
     toast("Competition deleted.");
 }
@@ -3278,6 +4859,10 @@ function renderCompetitions(){
             if(c.winnerSide) extra += `<br>🔥 Winner: <strong style="color:#fbbf24;">${escapeHTML(c.winnerSide)}</strong>`;
         }
 
+        const showcaseBtn = (c.mode === "tournament" && c.knockoutTies && c.knockoutTies.length)
+            ? `<button class="btn btn-purple btn-small" onclick="openTournamentShowcase('${c.id}')">🎬 Showcase</button>`
+            : "";
+
         return `
             <div class="comp-card">
                 <div>
@@ -3287,6 +4872,7 @@ function renderCompetitions(){
                 </div>
                 <div class="comp-actions">
                     <button class="btn btn-primary btn-small" onclick="viewCompetition('${c.id}')">Open Hub</button>
+                    ${showcaseBtn}
                     <button class="btn btn-dark btn-small" onclick="deleteCompetition('${c.id}')">Delete</button>
                 </div>
             </div>
