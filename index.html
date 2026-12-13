@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#07111f">
 <title>Matchline</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpolygon points='32,20 42,27 38,39 26,39 22,27' fill='%23ffffff'/%3E%3C/svg%3E">
 
 <style>
 /* =========================================================
@@ -41,7 +42,7 @@
     box-sizing:border-box;
     margin:0;
     padding:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
 }
 
 html{
@@ -254,7 +255,7 @@ button{
 }
 
 /* =========================================================
-   SECTION HEADERS & BUTTONS
+   SECTION HEADERS, FILTERS & BUTTONS
    ========================================================= */
 
 .section-head{
@@ -274,6 +275,31 @@ button{
     color:var(--muted);
     font-size:.76rem;
     margin-top:2px;
+}
+
+.filter-pills{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+}
+
+.filter-pill{
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--muted);
+    font-size:.74rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:.15s;
+}
+
+.filter-pill.active{
+    background:rgba(59,130,246,.18);
+    border-color:var(--blue);
+    color:#93c5fd;
 }
 
 .btn{
@@ -473,6 +499,11 @@ button:disabled{
     border:1px solid var(--border);
     border-radius:var(--radius);
     padding:13px;
+    transition:.15s;
+}
+
+.player-card:hover{
+    border-color:#3b5b87;
 }
 
 .avatar{
@@ -484,11 +515,13 @@ button:disabled{
     border-radius:12px;
     background:linear-gradient(135deg,#2563eb,#06b6d4);
     font-weight:900;
+    cursor:pointer;
 }
 
 .player-main{
     flex:1;
     min-width:0;
+    cursor:pointer;
 }
 
 .player-name{
@@ -530,7 +563,7 @@ button:disabled{
 table{
     width:100%;
     border-collapse:collapse;
-    min-width:580px;
+    min-width:540px;
 }
 
 th{
@@ -550,10 +583,43 @@ td{
     white-space:nowrap;
 }
 
+tr.qualify-row td:first-child{
+    border-left:3px solid var(--green);
+}
+
 .rank{
     font-weight:900;
     color:var(--yellow);
 }
+
+.clickable-name{
+    cursor:pointer;
+    transition:.15s;
+}
+
+.clickable-name:hover{
+    color:#60a5fa;
+}
+
+.form-badges{
+    display:inline-flex;
+    gap:4px;
+    align-items:center;
+}
+
+.form-dot{
+    width:20px;
+    height:20px;
+    border-radius:6px;
+    display:inline-grid;
+    place-items:center;
+    font-size:.64rem;
+    font-weight:900;
+}
+
+.form-W{background:rgba(16,185,129,.2);color:#34d399;border:1px solid rgba(16,185,129,.4);}
+.form-D{background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(245,158,11,.4);}
+.form-L{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.4);}
 
 /* =========================================================
    MATCHES & COMPETITIONS
@@ -647,7 +713,8 @@ td{
 
 .match-actions{
     display:flex;
-    gap:7px;
+    gap:6px;
+    flex-wrap:wrap;
     justify-content:flex-end;
     margin-top:12px;
 }
@@ -745,23 +812,6 @@ td{
     margin-bottom:14px;
 }
 
-.tie-card{
-    border:1px solid var(--border);
-    background:#0b1728;
-    border-radius:10px;
-    padding:12px;
-    margin-bottom:10px;
-}
-
-.tie-head{
-    display:flex;
-    justify-content:space-between;
-    font-size:.68rem;
-    color:var(--muted);
-    margin-bottom:8px;
-    font-weight:700;
-}
-
 .tie-row{
     display:flex;
     justify-content:space-between;
@@ -773,48 +823,6 @@ td{
 
 .tie-row + .tie-row{
     border-top:1px solid rgba(36,57,87,.65);
-}
-
-.tie-row.winner{
-    color:#34d399;
-    font-weight:800;
-}
-
-.leg-pills{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    align-items:center;
-    margin-top:8px;
-    font-size:.72rem;
-    color:var(--muted);
-}
-
-.leg-pill{
-    background:var(--card);
-    border:1px solid var(--border);
-    padding:4px 8px;
-    border-radius:6px;
-}
-
-.bracket{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-    gap:12px;
-}
-
-.round{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    padding:14px;
-}
-
-.round-title{
-    font-size:.82rem;
-    font-weight:900;
-    margin-bottom:10px;
-    color:#60a5fa;
 }
 
 .lvl-score-grid{
@@ -850,11 +858,12 @@ td{
 .post-footer-credit{
     display:none;
     text-align:center;
-    color:var(--muted);
-    font-size:.68rem;
+    color:rgba(148,163,184,.58);
+    font-size:.66rem;
+    letter-spacing:.3px;
     margin-top:14px;
     padding-top:10px;
-    border-top:1px solid var(--border);
+    border-top:1px solid rgba(36,57,87,.55);
 }
 
 .post-mode .admin-only{
@@ -863,6 +872,213 @@ td{
 
 .post-mode .post-footer-credit{
     display:block;
+}
+
+/* =========================================================
+   CLEAN BORDERLESS POSTER MODAL (SCREENSHOT READY)
+   ========================================================= */
+
+.poster-overlay{
+    position:fixed;
+    inset:0;
+    z-index:1350;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    overflow-y:auto;
+    padding:16px 14px 30px;
+    background:rgba(4,9,18,.94);
+    backdrop-filter:blur(10px);
+}
+
+.poster-overlay.show{
+    display:flex;
+}
+
+.poster-toolbar{
+    width:100%;
+    max-width:680px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+}
+
+.poster-card{
+    width:100%;
+    max-width:680px;
+    border-radius:20px;
+    padding:24px 20px 18px;
+    background:
+        radial-gradient(circle at 85% 10%,rgba(56,189,248,.14),transparent 42%),
+        radial-gradient(circle at 12% 90%,rgba(245,158,11,.1),transparent 45%),
+        linear-gradient(160deg,#081322 0%,#0d1b31 60%,#091322 100%);
+    border:1px solid rgba(56,189,248,.28);
+    box-shadow:0 24px 64px rgba(0,0,0,.6);
+}
+
+.poster-brand-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:14px;
+    padding-bottom:12px;
+    border-bottom:1px solid rgba(36,57,87,.7);
+}
+
+.poster-brand-left{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:.78rem;
+    font-weight:900;
+    letter-spacing:.9px;
+    color:#7dd3fc;
+    text-transform:uppercase;
+}
+
+.poster-badge{
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:.64rem;
+    font-weight:800;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    background:rgba(59,130,246,.16);
+    border:1px solid rgba(59,130,246,.42);
+    color:#93c5fd;
+}
+
+.poster-badge.is-gold{
+    background:rgba(245,158,11,.18);
+    border-color:rgba(245,158,11,.5);
+    color:#fde68a;
+}
+
+.poster-title{
+    font-size:1.38rem;
+    font-weight:900;
+    text-align:center;
+    margin-bottom:4px;
+}
+
+.poster-sub{
+    text-align:center;
+    color:var(--muted);
+    font-size:.76rem;
+    margin-bottom:16px;
+}
+
+.poster-versus{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:12px;
+    text-align:center;
+    background:rgba(7,15,29,.82);
+    border:1px solid rgba(36,57,87,.85);
+    border-radius:16px;
+    padding:20px 14px;
+    margin-bottom:14px;
+}
+
+.poster-side strong{
+    display:block;
+    font-size:1.14rem;
+    font-weight:900;
+    word-break:break-word;
+}
+
+.poster-side small{
+    display:block;
+    color:var(--muted);
+    font-size:.7rem;
+    margin-top:4px;
+}
+
+.poster-score-box{
+    padding:10px 16px;
+    border-radius:12px;
+    background:rgba(59,130,246,.14);
+    border:1px solid rgba(59,130,246,.42);
+    font-size:1.65rem;
+    font-weight:900;
+    color:#f8fafc;
+    min-width:96px;
+}
+
+.poster-score-box.is-gold{
+    background:rgba(245,158,11,.16);
+    border-color:rgba(245,158,11,.52);
+    color:#fde68a;
+}
+
+.poster-fixture-list{
+    display:grid;
+    gap:7px;
+}
+
+.poster-fixture-row{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:10px;
+    padding:9px 12px;
+    border-radius:10px;
+    background:rgba(7,15,29,.78);
+    border:1px solid rgba(36,57,87,.7);
+    font-size:.82rem;
+}
+
+.poster-fixture-row .pf-left{
+    text-align:right;
+    font-weight:700;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.poster-fixture-row .pf-right{
+    text-align:left;
+    font-weight:700;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.poster-fixture-row .pf-mid{
+    padding:3px 9px;
+    border-radius:7px;
+    background:#0f1f36;
+    border:1px solid var(--border);
+    font-weight:900;
+    font-size:.78rem;
+    color:#93c5fd;
+    text-align:center;
+    min-width:54px;
+}
+
+.poster-fixture-row .pf-win{
+    color:#34d399;
+    font-weight:900;
+}
+
+.poster-watermark{
+    margin-top:16px;
+    padding-top:10px;
+    border-top:1px solid rgba(36,57,87,.55);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    font-size:.64rem;
+    color:rgba(148,163,184,.58);
+    letter-spacing:.35px;
 }
 
 /* =========================================================
@@ -1401,14 +1617,10 @@ td{
 .showcase-footer{
     text-align:center;
     padding:10px 16px;
-    font-size:.72rem;
-    color:var(--muted);
+    font-size:.68rem;
+    color:rgba(148,163,184,.62);
     border-top:1px solid rgba(36,57,87,.65);
     background:rgba(7,15,29,.92);
-}
-
-.showcase-mobile-rounds{
-    display:none;
 }
 
 @media(max-width:700px){
@@ -1429,8 +1641,29 @@ td{
    PARTICIPANT SELECTOR & MODALS
    ========================================================= */
 
+.picker-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:8px;
+}
+
+.picker-actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+}
+
+.picker-count{
+    font-size:.72rem;
+    font-weight:800;
+    color:#7dd3fc;
+}
+
 .participant-selector{
-    max-height:220px;
+    max-height:210px;
     overflow-y:auto;
     border:1px solid var(--border);
     border-radius:9px;
@@ -1541,6 +1774,7 @@ td{
     display:flex;
     justify-content:flex-end;
     gap:8px;
+    flex-wrap:wrap;
     margin-top:16px;
 }
 
@@ -1631,6 +1865,7 @@ td{
     border:1px solid var(--border);
     border-radius:var(--radius);
     padding:15px;
+    flex-wrap:wrap;
 }
 
 .setting strong{display:block;font-size:.84rem;}
@@ -1679,6 +1914,10 @@ td{
         max-width:none;
         border-radius:18px 18px 0 0;
         max-height:92vh;
+    }
+    .poster-versus{
+        grid-template-columns:1fr;
+        gap:10px;
     }
 }
 </style>
@@ -1743,10 +1982,10 @@ td{
     </div>
 
     <div class="quick-grid">
-        <div class="quick" onclick="openModal('addPlayerModal')">
+        <div class="quick" onclick="openAddPlayerModal()">
             <div class="quick-icon">👤</div>
             <strong>Add Player</strong>
-            <small>Register & assign league</small>
+            <small>Register &amp; assign league</small>
         </div>
         <div class="quick" onclick="openCompetitionModal('tournament')">
             <div class="quick-icon">🏆</div>
@@ -1791,6 +2030,12 @@ td{
         </div>
     </div>
 
+    <div class="filter-pills" id="compFilters">
+        <button type="button" class="filter-pill active" onclick="setCompFilter('all')">All</button>
+        <button type="button" class="filter-pill" onclick="setCompFilter('active')">Active</button>
+        <button type="button" class="filter-pill" onclick="setCompFilter('completed')">Completed</button>
+    </div>
+
     <div id="competitionsList" class="comp-grid"></div>
 </section>
 
@@ -1801,9 +2046,15 @@ td{
     <div class="section-head">
         <div>
             <h2>⚔️ 1v1 Matches</h2>
-            <p>Quick head-to-head fixtures & ELO tracking</p>
+            <p>Quick head-to-head fixtures &amp; ELO tracking</p>
         </div>
-        <button class="btn btn-primary btn-small" onclick="openModal('matchModal')">+ New 1v1</button>
+        <button class="btn btn-primary btn-small" onclick="openModal('matchModal', true)">+ New 1v1</button>
+    </div>
+
+    <div class="filter-pills" id="matchFilters">
+        <button type="button" class="filter-pill active" onclick="setMatchFilter('all')">All</button>
+        <button type="button" class="filter-pill" onclick="setMatchFilter('pending')">Pending</button>
+        <button type="button" class="filter-pill" onclick="setMatchFilter('completed')">Completed</button>
     </div>
 
     <div class="search-box">
@@ -1823,7 +2074,7 @@ td{
             <h2>🌍 Global Rankings</h2>
             <p>Ranked by ELO rating</p>
         </div>
-        <button class="btn btn-primary btn-small" onclick="openModal('addPlayerModal')">+ Player</button>
+        <button class="btn btn-primary btn-small" onclick="openAddPlayerModal()">+ Player</button>
     </div>
 
     <div class="search-box">
@@ -1837,7 +2088,6 @@ td{
                 <tr>
                     <th>#</th>
                     <th>Player</th>
-                    <th>OVR</th>
                     <th>ELO</th>
                     <th>Record</th>
                     <th>Win Rate</th>
@@ -1856,9 +2106,9 @@ td{
     <div class="section-head">
         <div>
             <h2>👥 Players</h2>
-            <p>Manage roster & league/clan tags</p>
+            <p>Manage roster &amp; league/clan tags</p>
         </div>
-        <button class="btn btn-primary btn-small" onclick="openModal('addPlayerModal')">+ Add Player</button>
+        <button class="btn btn-primary btn-small" onclick="openAddPlayerModal()">+ Add Player</button>
     </div>
 
     <div class="search-box">
@@ -1875,9 +2125,28 @@ td{
 <section id="page-settings" class="page">
     <div class="section-head">
         <div>
-            <h2>⚙️ Settings & Backup</h2>
-            <p>Export, restore, or clear local Matchline data</p>
+            <h2>⚙️ Settings &amp; Backup</h2>
+            <p>Configure ELO rules, export, restore, or clear local Matchline data</p>
         </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+        <strong style="display:block;margin-bottom:10px;">📊 ELO Rating Settings</strong>
+        <form id="eloSettingsForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Starting ELO (New Players)</label>
+                    <input id="settingStartingElo" class="input" type="number" min="100" max="5000" value="1000" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">K-Factor (ELO Swing)</label>
+                    <input id="settingEloK" class="input" type="number" min="8" max="100" value="32" required>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary btn-small">Save ELO Settings</button>
+            </div>
+        </form>
     </div>
 
     <div class="settings-list">
@@ -1930,7 +2199,7 @@ td{
     </button>
     <button class="nav-btn" data-page="competitions" onclick="showPage('competitions')">
         <span class="nav-icon">🏆</span>
-        <span class="nav-label">Cups & Leagues</span>
+        <span class="nav-label">Cups &amp; Leagues</span>
     </button>
     <button class="nav-btn" data-page="matches" onclick="showPage('matches')">
         <span class="nav-icon">⚔️</span>
@@ -1951,7 +2220,7 @@ td{
 </nav>
 
 <!-- =========================================================
-     ADD PLAYER MODAL
+     ADD PLAYER MODAL (NO OVR)
      ========================================================= -->
 <div id="addPlayerModal" class="modal">
     <div class="modal-box">
@@ -1966,17 +2235,13 @@ td{
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label class="form-label">OVR</label>
-                    <input id="newPlayerOVR" class="input" type="number" min="1" max="200" value="105" required>
-                </div>
-                <div class="form-group">
                     <label class="form-label">Starting ELO</label>
                     <input id="newPlayerELO" class="input" type="number" min="100" max="5000" value="1000" required>
                 </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label">League / Clan (optional)</label>
-                <input id="newPlayerClan" class="input" placeholder="e.g. Royal Outlaws" maxlength="30">
+                <div class="form-group">
+                    <label class="form-label">League / Clan (optional)</label>
+                    <input id="newPlayerClan" class="input" placeholder="e.g. Royal Outlaws" maxlength="30">
+                </div>
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-dark" onclick="closeModal('addPlayerModal')">Cancel</button>
@@ -1987,7 +2252,7 @@ td{
 </div>
 
 <!-- =========================================================
-     EDIT PLAYER MODAL
+     EDIT PLAYER MODAL (NO OVR)
      ========================================================= -->
 <div id="editPlayerModal" class="modal">
     <div class="modal-box">
@@ -2001,15 +2266,9 @@ td{
                 <label class="form-label">Username</label>
                 <input id="editPlayerName" class="input" maxlength="25" required>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label">OVR</label>
-                    <input id="editPlayerOVR" class="input" type="number" min="1" max="200" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">League / Clan</label>
-                    <input id="editPlayerClan" class="input" maxlength="30">
-                </div>
+            <div class="form-group">
+                <label class="form-label">League / Clan (optional)</label>
+                <input id="editPlayerClan" class="input" placeholder="e.g. Royal Outlaws" maxlength="30">
             </div>
             <div class="modal-actions" style="justify-content:space-between;">
                 <button type="button" class="btn btn-danger btn-small" onclick="deletePlayerFromEdit()">Delete</button>
@@ -2019,6 +2278,19 @@ td{
                 </div>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     PLAYER PROFILE MODAL
+     ========================================================= -->
+<div id="playerProfileModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3 id="profileModalTitle">👤 Player Profile</h3>
+            <button class="close" onclick="closeModal('playerProfileModal')">×</button>
+        </div>
+        <div id="playerProfileBody"></div>
     </div>
 </div>
 
@@ -2105,6 +2377,14 @@ td{
                 </div>
                 <div class="form-group">
                     <label class="form-label">Select Players (min 4 for Groups, min 2 for KO)</label>
+                    <div class="picker-toolbar">
+                        <span class="picker-count" id="tournCount">0 selected</span>
+                        <div class="picker-actions">
+                            <button type="button" class="btn btn-dark btn-small" onclick="toggleAllPicker('tournPlayerList','tournP',true)">Select All</button>
+                            <button type="button" class="btn btn-dark btn-small" onclick="toggleAllPicker('tournPlayerList','tournP',false)">Clear</button>
+                        </div>
+                    </div>
+                    <input id="tournPickerSearch" class="input" style="min-height:36px;padding:7px 11px;margin-bottom:7px;font-size:.78rem;" placeholder="Filter players..." oninput="filterPicker('tournPlayerList', this.value)">
                     <div id="tournPlayerList" class="participant-selector"></div>
                 </div>
             </div>
@@ -2114,12 +2394,20 @@ td{
                 <div class="form-group">
                     <label class="form-label">League Legs</label>
                     <select id="leagueLegs" class="select">
-                        <option value="2">Two Legs (Home & Away — 2x)</option>
+                        <option value="2">Two Legs (Home &amp; Away — 2x)</option>
                         <option value="1">One Leg (Single Round-Robin — 1x)</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Select League Players (at least 2)</label>
+                    <div class="picker-toolbar">
+                        <span class="picker-count" id="leagueCount">0 selected</span>
+                        <div class="picker-actions">
+                            <button type="button" class="btn btn-dark btn-small" onclick="toggleAllPicker('leaguePlayerList','leagueP',true)">Select All</button>
+                            <button type="button" class="btn btn-dark btn-small" onclick="toggleAllPicker('leaguePlayerList','leagueP',false)">Clear</button>
+                        </div>
+                    </div>
+                    <input id="leaguePickerSearch" class="input" style="min-height:36px;padding:7px 11px;margin-bottom:7px;font-size:.78rem;" placeholder="Filter players..." oninput="filterPicker('leaguePlayerList', this.value)">
                     <div id="leaguePlayerList" class="participant-selector"></div>
                 </div>
             </div>
@@ -2142,11 +2430,19 @@ td{
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label" id="lvlLabelA">League A Lineup</label>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+                            <label class="form-label" id="lvlLabelA" style="margin:0;">League A Lineup</label>
+                            <span class="picker-count" id="lvlCountA">0</span>
+                        </div>
+                        <button type="button" class="btn btn-dark btn-small" style="width:100%;margin-bottom:6px;min-height:28px;font-size:.7rem;" onclick="autoPickLvlByClan('A')">⚡ Auto-pick by League A Name</button>
                         <div id="lvlSideASelect" class="participant-selector" style="max-height:160px;"></div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label" id="lvlLabelB">League B Lineup</label>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+                            <label class="form-label" id="lvlLabelB" style="margin:0;">League B Lineup</label>
+                            <span class="picker-count" id="lvlCountB">0</span>
+                        </div>
+                        <button type="button" class="btn btn-dark btn-small" style="width:100%;margin-bottom:6px;min-height:28px;font-size:.7rem;" onclick="autoPickLvlByClan('B')">⚡ Auto-pick by League B Name</button>
                         <div id="lvlSideBSelect" class="participant-selector" style="max-height:160px;"></div>
                     </div>
                 </div>
@@ -2171,15 +2467,34 @@ td{
         <div class="modal-head">
             <h3 id="compViewTitle">Competition</h3>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" id="compReshuffleBtn" class="btn btn-warning btn-small hidden" onclick="reshuffleCompetition(activeViewCompId)">🔀 Reshuffle</button>
+                <button type="button" id="compPosterBtn" class="btn btn-cyan btn-small" onclick="openCompetitionPoster(activeViewCompId)">📸 Poster</button>
                 <button type="button" id="compShowcaseBtn" class="btn btn-purple btn-small hidden" onclick="openTournamentShowcase(activeViewCompId)">🎬 Showcase</button>
-                <button type="button" class="btn btn-dark btn-small" onclick="togglePostMode()">📸 Post View</button>
+                <button type="button" class="btn btn-dark btn-small" onclick="togglePostMode()">👁️ Clean Hub</button>
                 <button type="button" class="btn btn-primary btn-small" onclick="copyCompetitionSummary()">📋 Copy</button>
                 <button type="button" class="close" onclick="closeModal('compViewModal')">×</button>
             </div>
         </div>
         <div id="compViewBody"></div>
-        <div class="post-footer-credit">Matchline • Created by Sibonelo Innocent Kheswa</div>
+        <div class="post-footer-credit">MATCHLINE • by Sibonelo Innocent Kheswa</div>
     </div>
+</div>
+
+<!-- =========================================================
+     CLEAN BORDERLESS POSTER MODAL (SCREENSHOT & PNG READY)
+     ========================================================= -->
+<div id="posterModal" class="poster-overlay" aria-hidden="true">
+    <div class="poster-toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:.76rem;color:var(--muted);font-weight:700;">📸 Screenshot-ready card</span>
+            <select id="posterVariantSelect" class="select hidden" style="width:auto;min-height:34px;padding:5px 10px;font-size:.76rem;" onchange="changePosterVariant(this.value)"></select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-success btn-small" onclick="exportActivePosterPNG()">🖼️ Download PNG</button>
+            <button type="button" class="btn btn-dark btn-small" onclick="closePosterModal()">Close</button>
+        </div>
+    </div>
+    <div class="poster-card" id="posterCard"></div>
 </div>
 
 <!-- =========================================================
@@ -2202,7 +2517,7 @@ td{
         </div>
     </div>
     <div class="showcase-body" id="showcaseBody"></div>
-    <div class="showcase-footer">MATCHLINE • Esports &amp; Football Competition Platform • Created by Sibonelo Innocent Kheswa</div>
+    <div class="showcase-footer">MATCHLINE • by Sibonelo Innocent Kheswa</div>
 </div>
 
 <!-- =========================================================
@@ -2256,11 +2571,31 @@ td{
 
             <p id="scoreRuleHint" style="color:var(--muted);font-size:.72rem;margin-bottom:8px;"></p>
 
-            <div class="modal-actions">
-                <button type="button" class="btn btn-dark" onclick="closeModal('scoreModal')">Cancel</button>
-                <button type="submit" class="btn btn-success">Save Score</button>
+            <div class="modal-actions" style="justify-content:space-between;">
+                <button type="button" id="scoreResetBtn" class="btn btn-danger btn-small hidden" onclick="resetScoreToPending()">Reset to Pending</button>
+                <div style="display:flex;gap:8px;margin-left:auto;">
+                    <button type="button" class="btn btn-dark" onclick="closeModal('scoreModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save Score</button>
+                </div>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     IN-APP CONFIRMATION MODAL
+     ========================================================= -->
+<div id="confirmModal" class="modal" style="z-index:1500;">
+    <div class="modal-box" style="max-width:420px;">
+        <div class="modal-head">
+            <h3 id="confirmModalTitle">Confirm Action</h3>
+            <button type="button" class="close" onclick="closeConfirmModal()">×</button>
+        </div>
+        <p id="confirmModalMessage" style="color:var(--muted);font-size:.86rem;line-height:1.55;margin-bottom:6px;"></p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-dark" onclick="closeConfirmModal()">Cancel</button>
+            <button type="button" id="confirmModalOkBtn" class="btn btn-danger">Confirm</button>
+        </div>
     </div>
 </div>
 
@@ -2283,10 +2618,14 @@ let lastExportBlob = null;
 let lastExportFilename = "matchline-export.png";
 let lastExportTitle = "Matchline Export";
 let lastExportObjectUrl = null;
+let matchFilter = "all";
+let compFilter = "all";
+let confirmCallback = null;
+let posterState = { type: null, id: null, variant: "standings" };
 
 function createDatabase(){
     return {
-        version: "1.0",
+        version: "1.1",
         platform: "Matchline",
         creator: "Sibonelo Innocent Kheswa",
         players: [],
@@ -2309,6 +2648,8 @@ function getDB(){
         if(!Array.isArray(data.matches)) data.matches = [];
         if(!Array.isArray(data.competitions)) data.competitions = [];
         if(!data.settings) data.settings = { eloK: 32, startingElo: 1000 };
+        if(!data.settings.eloK) data.settings.eloK = 32;
+        if(!data.settings.startingElo) data.settings.startingElo = 1000;
         return data;
     }catch(e){
         const fresh = createDatabase();
@@ -2338,6 +2679,30 @@ function escapeHTML(val){
         .replace(/'/g,"&#039;");
 }
 
+function copyText(text, successMsg="Copied!"){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(()=>toast(successMsg)).catch(()=>fallbackCopy(text, successMsg));
+    }else{
+        fallbackCopy(text, successMsg);
+    }
+}
+
+function fallbackCopy(text, successMsg){
+    try{
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        toast(successMsg);
+    }catch(e){
+        toast("Could not copy.", "error");
+    }
+}
+
 let toastTimer;
 function toast(message, type="success"){
     const el = document.getElementById("toast");
@@ -2348,6 +2713,31 @@ function toast(message, type="success"){
     clearTimeout(toastTimer);
     toastTimer = setTimeout(()=>el.classList.remove("show"), 2600);
 }
+
+/* =========================================================
+   IN-APP CONFIRMATION MODAL
+   ========================================================= */
+
+function showConfirmModal(title, message, okLabel, okClass, onConfirm){
+    document.getElementById("confirmModalTitle").textContent = title;
+    document.getElementById("confirmModalMessage").textContent = message;
+    const btn = document.getElementById("confirmModalOkBtn");
+    btn.textContent = okLabel || "Confirm";
+    btn.className = "btn " + (okClass || "btn-danger");
+    confirmCallback = onConfirm;
+    openModal("confirmModal", false);
+}
+
+function closeConfirmModal(){
+    confirmCallback = null;
+    closeModal("confirmModal");
+}
+
+document.getElementById("confirmModalOkBtn").addEventListener("click", ()=>{
+    const cb = confirmCallback;
+    closeConfirmModal();
+    if(typeof cb === "function") cb();
+});
 
 /* =========================================================
    NAVIGATION & MODALS
@@ -2372,6 +2762,12 @@ function openModal(id, refreshSelectors=false){
     if(m) m.classList.add("show");
 }
 
+function openAddPlayerModal(){
+    const db = getDB();
+    document.getElementById("newPlayerELO").value = db.settings.startingElo || 1000;
+    openModal("addPlayerModal", false);
+}
+
 function closeModal(id){
     const m = document.getElementById(id);
     if(m) m.classList.remove("show");
@@ -2388,11 +2784,18 @@ document.addEventListener("click", e=>{
             postViewEnabled = false;
             document.getElementById("compViewBox").classList.remove("post-mode");
         }
+        if(e.target.id === "confirmModal"){
+            confirmCallback = null;
+        }
     }
 });
 
 document.addEventListener("keydown", e=>{
     if(e.key === "Escape"){
+        if(document.getElementById("posterModal").classList.contains("show")){
+            closePosterModal();
+            return;
+        }
         if(document.getElementById("showcaseModal").classList.contains("show")){
             closeTournamentShowcase();
             return;
@@ -2403,6 +2806,7 @@ document.addEventListener("keydown", e=>{
                 postViewEnabled = false;
                 document.getElementById("compViewBox").classList.remove("post-mode");
             }
+            if(m.id === "confirmModal") confirmCallback = null;
         });
     }
 });
@@ -2450,20 +2854,137 @@ function formatDate(iso){
     }catch(e){ return ""; }
 }
 
+function getPlayerRecentForm(playerId, limit=5){
+    const db = getDB();
+    const history = [];
+
+    db.matches.forEach(m=>{
+        if(m.status !== "completed") return;
+        if(m.player1 !== playerId && m.player2 !== playerId) return;
+        const my = m.player1 === playerId ? m.score1 : m.score2;
+        const opp = m.player1 === playerId ? m.score2 : m.score1;
+        history.push({
+            ts: m.createdAt || "",
+            res: my > opp ? "W" : my < opp ? "L" : "D",
+            gf: my, ga: opp
+        });
+    });
+
+    db.competitions.forEach(c=>{
+        const ts = c.createdAt || "";
+        if(c.mode === "league"){
+            (c.fixtures || []).forEach(fx=>{
+                if(fx.status !== "completed") return;
+                if(fx.home !== playerId && fx.away !== playerId) return;
+                const my = fx.home === playerId ? fx.homeScore : fx.awayScore;
+                const opp = fx.home === playerId ? fx.awayScore : fx.homeScore;
+                history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
+            });
+        }else if(c.mode === "lvl"){
+            (c.fixtures || []).forEach(fx=>{
+                if(fx.status !== "completed") return;
+                if(fx.playerA !== playerId && fx.playerB !== playerId) return;
+                const my = fx.playerA === playerId ? fx.scoreA : fx.scoreB;
+                const opp = fx.playerA === playerId ? fx.scoreB : fx.scoreA;
+                history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
+            });
+        }else if(c.mode === "tournament"){
+            (c.groupMatches || []).forEach(gm=>{
+                if(gm.status !== "completed") return;
+                if(gm.home !== playerId && gm.away !== playerId) return;
+                const my = gm.home === playerId ? gm.homeScore : gm.awayScore;
+                const opp = gm.home === playerId ? gm.awayScore : gm.homeScore;
+                history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
+            });
+            (c.knockoutTies || []).forEach(tie=>{
+                (tie.legs || []).forEach(l=>{
+                    if(l.status !== "completed") return;
+                    if(l.home !== playerId && l.away !== playerId) return;
+                    const my = l.home === playerId ? l.homeScore : l.awayScore;
+                    const opp = l.home === playerId ? l.awayScore : l.homeScore;
+                    history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
+                });
+            });
+        }
+    });
+
+    const gf = history.reduce((s,x)=>s + (x.gf || 0), 0);
+    const ga = history.reduce((s,x)=>s + (x.ga || 0), 0);
+    const recent = history.slice(-limit).map(x=>x.res);
+    return { recent, gf, ga, totalLogged: history.length };
+}
+
+function openPlayerProfile(id){
+    const p = findPlayer(id);
+    if(!p) return;
+    const tot = p.wins + p.draws + p.losses;
+    const rate = tot ? Math.round((p.wins / tot) * 100) : 0;
+    const form = getPlayerRecentForm(id, 5);
+    const formHTML = form.recent.length
+        ? form.recent.map(r=>`<span class="form-dot form-${r}">${r}</span>`).join("")
+        : `<span style="color:var(--muted);font-size:.76rem;">No completed matches yet</span>`;
+
+    const db = getDB();
+    const titles = db.competitions.filter(c=>c.status === "completed" && c.champion === id).length;
+
+    document.getElementById("profileModalTitle").textContent = p.username;
+    document.getElementById("playerProfileBody").innerHTML = `
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+            <div class="avatar" style="width:56px;height:56px;font-size:1.15rem;">${initials(p.username)}</div>
+            <div>
+                <div style="font-size:1.15rem;font-weight:900;">${escapeHTML(p.username)}</div>
+                <div style="color:var(--muted);font-size:.78rem;">${escapeHTML(p.clan)} • Joined ${formatDate(p.createdAt)}</div>
+            </div>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
+            <div class="stat">
+                <div class="stat-value" style="color:#60a5fa;">${p.elo}</div>
+                <div class="stat-label">ELO Rating</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">${rate}%</div>
+                <div class="stat-label">Win Rate</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" style="color:#fbbf24;">${titles}</div>
+                <div class="stat-label">Titles</div>
+            </div>
+        </div>
+        <div class="card" style="background:#081322;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:8px;">
+                <span style="color:var(--muted);">Record</span>
+                <strong>${p.wins}W - ${p.draws}D - ${p.losses}L (${tot} played)</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:8px;">
+                <span style="color:var(--muted);">Goals (F / A)</span>
+                <strong>${form.gf} / ${form.ga} (${form.gf - form.ga >= 0 ? "+" : ""}${form.gf - form.ga})</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;">
+                <span style="color:var(--muted);">Recent Form</span>
+                <div class="form-badges">${formHTML}</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-dark" onclick="closeModal('playerProfileModal');editPlayer('${p.id}')">✏️ Edit Player</button>
+            <button type="button" class="btn btn-primary" onclick="closeModal('playerProfileModal')">Close</button>
+        </div>
+    `;
+    openModal("playerProfileModal", false);
+}
+
 /* =========================================================
-   PLAYER CRUD
+   PLAYER CRUD (NO OVR)
    ========================================================= */
 
 document.getElementById("addPlayerForm").addEventListener("submit", function(e){
     e.preventDefault();
     const name = document.getElementById("newPlayerName").value.trim();
-    const ovr = Math.min(200, Math.max(1, Number(document.getElementById("newPlayerOVR").value) || 100));
-    const elo = Math.min(5000, Math.max(100, Number(document.getElementById("newPlayerELO").value) || 1000));
+    const db = getDB();
+    const elo = Math.min(5000, Math.max(100, Number(document.getElementById("newPlayerELO").value) || db.settings.startingElo || 1000));
     const clan = document.getElementById("newPlayerClan").value.trim() || "Free Agent";
 
     if(!name) return toast("Enter a username.", "error");
 
-    const db = getDB();
     if(db.players.some(p=>p.username.toLowerCase() === name.toLowerCase())){
         return toast("Username already exists.", "error");
     }
@@ -2471,7 +2992,7 @@ document.getElementById("addPlayerForm").addEventListener("submit", function(e){
     db.players.push({
         id: uid("PLR"),
         username: name,
-        ovr, elo,
+        elo,
         wins: 0, draws: 0, losses: 0,
         clan,
         createdAt: new Date().toISOString()
@@ -2490,7 +3011,6 @@ function editPlayer(id){
     if(!p) return;
     document.getElementById("editPlayerId").value = p.id;
     document.getElementById("editPlayerName").value = p.username;
-    document.getElementById("editPlayerOVR").value = p.ovr;
     document.getElementById("editPlayerClan").value = p.clan === "Free Agent" ? "" : p.clan;
     openModal("editPlayerModal", false);
 }
@@ -2510,7 +3030,6 @@ document.getElementById("editPlayerForm").addEventListener("submit", function(e)
     }
 
     p.username = name;
-    p.ovr = Math.min(200, Math.max(1, Number(document.getElementById("editPlayerOVR").value) || 100));
     p.clan = document.getElementById("editPlayerClan").value.trim() || "Free Agent";
 
     saveDB(db);
@@ -2530,18 +3049,35 @@ function deletePlayerFromEdit(){
     if(used){
         return toast("Cannot delete: player has match or competition history.", "error");
     }
-    if(!confirm("Remove this player permanently?")) return;
-    db.players = db.players.filter(p=>p.id!==id);
-    saveDB(db);
-    closeModal("editPlayerModal");
-    populateSelects();
-    renderAll();
-    toast("Player deleted.");
+    showConfirmModal(
+        "Delete Player",
+        "Remove this player permanently from Matchline?",
+        "Delete",
+        "btn-danger",
+        ()=>{
+            const d = getDB();
+            d.players = d.players.filter(p=>p.id!==id);
+            saveDB(d);
+            closeModal("editPlayerModal");
+            populateSelects();
+            renderAll();
+            toast("Player deleted.");
+        }
+    );
 }
 
 /* =========================================================
    1v1 MATCHES
    ========================================================= */
+
+function setMatchFilter(val){
+    matchFilter = val;
+    document.querySelectorAll("#matchFilters .filter-pill").forEach((el, idx)=>{
+        const keys = ["all","pending","completed"];
+        el.classList.toggle("active", keys[idx] === val);
+    });
+    renderMatches();
+}
 
 document.getElementById("matchForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -2573,31 +3109,43 @@ document.getElementById("matchForm").addEventListener("submit", function(e){
 });
 
 function delete1v1Match(id){
-    if(!confirm("Delete this 1v1 match?")) return;
-    const db = getDB();
-    db.matches = db.matches.filter(m=>m.id!==id);
-    saveDB(db);
-    renderAll();
-    toast("Match deleted.");
+    showConfirmModal(
+        "Delete 1v1 Match",
+        "Delete this 1v1 match permanently?",
+        "Delete",
+        "btn-danger",
+        ()=>{
+            const db = getDB();
+            db.matches = db.matches.filter(m=>m.id!==id);
+            saveDB(db);
+            renderAll();
+            toast("Match deleted.");
+        }
+    );
 }
 
 function copy1v1Result(id){
     const m = getDB().matches.find(x=>x.id===id);
-    if(!m || m.status !== "completed") return;
+    if(!m) return;
     const n1 = playerName(m.player1);
     const n2 = playerName(m.player2);
-    let text = `⚽ MATCHLINE (${m.type.toUpperCase()})\n⚔️ ${n1} ${m.score1} - ${m.score2} ${n2}`;
-    if(m.type === "Ranked"){
-        const d1 = m.eloChange1 >= 0 ? "+"+m.eloChange1 : m.eloChange1;
-        const d2 = m.eloChange2 >= 0 ? "+"+m.eloChange2 : m.eloChange2;
-        text += `\n📊 ELO: ${n1} (${d1}) | ${n2} (${d2})`;
+    let text = `⚽ MATCHLINE (${m.type.toUpperCase()})\n`;
+    if(m.status === "completed"){
+        text += `⚔️ ${n1} ${m.score1} - ${m.score2} ${n2}`;
+        if(m.type === "Ranked"){
+            const d1 = m.eloChange1 >= 0 ? "+"+m.eloChange1 : m.eloChange1;
+            const d2 = m.eloChange2 >= 0 ? "+"+m.eloChange2 : m.eloChange2;
+            text += `\n📊 ELO: ${n1} (${d1}) | ${n2} (${d2})`;
+        }
+    }else{
+        text += `⚔️ ${n1} vs ${n2} (Upcoming)`;
     }
-    text += `\n— Matchline by Sibonelo Innocent Kheswa`;
-    navigator.clipboard?.writeText(text).then(()=>toast("Copied match result!")).catch(()=>toast("Copy failed.", "error"));
+    text += `\n— Matchline • by Sibonelo Innocent Kheswa`;
+    copyText(text, "Copied match info!");
 }
 
 /* =========================================================
-   MODE-FIRST COMPETITION CREATOR
+   MODE-FIRST COMPETITION CREATOR & SMART PICKERS
    ========================================================= */
 
 function initLvlSizes(){
@@ -2614,6 +3162,11 @@ function initLvlSizes(){
 
 function openCompetitionModal(mode="tournament"){
     initLvlSizes();
+    const ts = document.getElementById("tournPickerSearch");
+    const ls = document.getElementById("leaguePickerSearch");
+    if(ts) ts.value = "";
+    if(ls) ls.value = "";
+    populateSelects();
     selectCompMode(mode);
     openModal("competitionModal", false);
 }
@@ -2634,28 +3187,92 @@ function selectCompMode(mode){
     document.getElementById("optsLvl").classList.toggle("hidden", mode !== "lvl");
 }
 
+function updatePickerCounts(){
+    const tCount = document.querySelectorAll('input[name="tournP"]:checked').length;
+    const lCount = document.querySelectorAll('input[name="leagueP"]:checked').length;
+    const aCount = document.querySelectorAll('input[name="lvlA"]:checked').length;
+    const bCount = document.querySelectorAll('input[name="lvlB"]:checked').length;
+    const size = Number(document.getElementById("lvlSquadSize").value) || 5;
+
+    const tEl = document.getElementById("tournCount");
+    const lEl = document.getElementById("leagueCount");
+    const aEl = document.getElementById("lvlCountA");
+    const bEl = document.getElementById("lvlCountB");
+    if(tEl) tEl.textContent = `${tCount} selected`;
+    if(lEl) lEl.textContent = `${lCount} selected`;
+    if(aEl) aEl.textContent = `${aCount}/${size}`;
+    if(bEl) bEl.textContent = `${bCount}/${size}`;
+}
+
+function toggleAllPicker(containerId, inputName, checked){
+    const box = document.getElementById(containerId);
+    if(!box) return;
+    box.querySelectorAll(`input[name="${inputName}"]`).forEach(cb=>{
+        const row = cb.closest(".participant-option");
+        if(!checked || !row || !row.classList.contains("hidden")){
+            cb.checked = checked;
+        }
+    });
+    updatePickerCounts();
+}
+
+function filterPicker(containerId, query){
+    const box = document.getElementById(containerId);
+    if(!box) return;
+    const q = (query || "").toLowerCase().trim();
+    box.querySelectorAll(".participant-option").forEach(row=>{
+        const txt = (row.dataset.search || row.textContent || "").toLowerCase();
+        row.classList.toggle("hidden", q && !txt.includes(q));
+    });
+}
+
+function autoPickLvlByClan(side){
+    const size = Number(document.getElementById("lvlSquadSize").value) || 5;
+    const nameInput = document.getElementById(side === "A" ? "lvlSideAName" : "lvlSideBName").value.trim().toLowerCase();
+    if(!nameInput){
+        return toast(`Enter League ${side} Name first to match clan tags.`, "error");
+    }
+    const inputName = side === "A" ? "lvlA" : "lvlB";
+    const otherName = side === "A" ? "lvlB" : "lvlA";
+    const otherChecked = new Set([...document.querySelectorAll(`input[name="${otherName}"]:checked`)].map(i=>i.value));
+    const players = getDB().players;
+    const matched = players.filter(p=>p.clan && p.clan.toLowerCase().includes(nameInput) && !otherChecked.has(p.id)).slice(0, size);
+
+    if(!matched.length){
+        return toast(`No available players found matching "${nameInput}".`, "error");
+    }
+    const matchedIds = new Set(matched.map(p=>p.id));
+    document.querySelectorAll(`input[name="${inputName}"]`).forEach(cb=>{
+        cb.checked = matchedIds.has(cb.value);
+    });
+    updatePickerCounts();
+    toast(`Selected ${matched.length} player${matched.length===1?"":"s"} for League ${side}.`);
+}
+
 function renderPlayerCheckboxes(containerId, inputName){
     const box = document.getElementById(containerId);
     const players = getDB().players;
     if(!players.length){
         box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:.75rem;">Add players first in the Players tab.</div>`;
+        updatePickerCounts();
         return;
     }
     box.innerHTML = players.map(p=>`
-        <label class="participant-option">
-            <input type="checkbox" name="${inputName}" value="${p.id}">
+        <label class="participant-option" data-search="${escapeHTML((p.username + " " + p.clan).toLowerCase())}">
+            <input type="checkbox" name="${inputName}" value="${p.id}" onchange="updatePickerCounts()">
             <span>
                 <strong>${escapeHTML(p.username)}</strong>
-                <small style="color:var(--muted);"> • OVR ${p.ovr} • ${escapeHTML(p.clan)}</small>
+                <small style="color:var(--muted);"> • ELO ${p.elo} • ${escapeHTML(p.clan)}</small>
             </span>
         </label>
     `).join("");
+    updatePickerCounts();
 }
 
 function renderLvlSelectors(){
     const size = Number(document.getElementById("lvlSquadSize").value) || 5;
-    document.getElementById("lvlLabelA").textContent = `League A (${size} players)`;
-    document.getElementById("lvlLabelB").textContent = `League B (${size} players)`;
+    document.getElementById("lvlLabelA").textContent = `League A (${size})`;
+    document.getElementById("lvlLabelB").textContent = `League B (${size})`;
     renderPlayerCheckboxes("lvlSideASelect", "lvlA");
     renderPlayerCheckboxes("lvlSideBSelect", "lvlB");
 }
@@ -2755,6 +3372,46 @@ function nextPowerOfTwo(n){
     return p;
 }
 
+function buildTournamentGroups(comp){
+    const shuffled = shuffle([...comp.participants]);
+    comp.participants = shuffled;
+    const groupCount = shuffled.length >= 8 ? Math.min(8, Math.floor(shuffled.length / 2)) : 2;
+    const buckets = Array.from({length: groupCount}, (_, idx)=>({
+        id: "GRP_" + idx,
+        name: "Group " + String.fromCharCode(65 + idx),
+        players: []
+    }));
+    shuffled.forEach((pid, i)=>buckets[i % groupCount].players.push(pid));
+    comp.groups = buckets;
+    comp.groupMatches = [];
+    buckets.forEach(g=>{
+        const pairs = generateRoundRobinPairings(g.players, 2);
+        pairs.forEach(fx=>{
+            comp.groupMatches.push({
+                ...fx,
+                groupId: g.id,
+                groupName: g.name
+            });
+        });
+    });
+}
+
+function buildStraightKnockout(comp){
+    const shuffled = shuffle([...comp.participants]);
+    comp.participants = shuffled;
+    comp.knockoutTies = [];
+    const size = nextPowerOfTwo(shuffled.length);
+    const padded = [...shuffled];
+    while(padded.length < size) padded.push(null);
+    for(let i = 0; i < padded.length; i += 2){
+        const isFinalRound = padded.length === 2;
+        comp.knockoutTies.push(
+            createTwoLegTie(isFinalRound ? "Final" : "Round 1", 1, padded[i], padded[i+1], isFinalRound)
+        );
+    }
+    advanceTournamentKnockouts(comp);
+}
+
 document.getElementById("competitionForm").addEventListener("submit", function(e){
     e.preventDefault();
     const mode = document.getElementById("compMode").value;
@@ -2777,13 +3434,12 @@ document.getElementById("competitionForm").addEventListener("submit", function(e
             return toast("Maximum 64 players supported.", "error");
         }
 
-        const shuffled = shuffle([...selected]);
         const comp = {
             id: uid("COMP"),
             mode: "tournament",
             stageMode,
             name,
-            participants: shuffled,
+            participants: [...selected],
             groups: [],
             groupMatches: [],
             knockoutTies: [],
@@ -2793,36 +3449,9 @@ document.getElementById("competitionForm").addEventListener("submit", function(e
         };
 
         if(stageMode === "groups_ko"){
-            const groupCount = shuffled.length >= 8 ? Math.min(8, Math.floor(shuffled.length / 2)) : 2;
-            const buckets = Array.from({length: groupCount}, (_, idx)=>({
-                id: "GRP_" + idx,
-                name: "Group " + String.fromCharCode(65 + idx),
-                players: []
-            }));
-            shuffled.forEach((pid, i)=>buckets[i % groupCount].players.push(pid));
-            comp.groups = buckets;
-
-            buckets.forEach(g=>{
-                const pairs = generateRoundRobinPairings(g.players, 2);
-                pairs.forEach(fx=>{
-                    comp.groupMatches.push({
-                        ...fx,
-                        groupId: g.id,
-                        groupName: g.name
-                    });
-                });
-            });
+            buildTournamentGroups(comp);
         }else{
-            const size = nextPowerOfTwo(shuffled.length);
-            const padded = [...shuffled];
-            while(padded.length < size) padded.push(null);
-            for(let i = 0; i < padded.length; i += 2){
-                const isFinalRound = padded.length === 2;
-                comp.knockoutTies.push(
-                    createTwoLegTie(isFinalRound ? "Final" : "Round 1", 1, padded[i], padded[i+1], isFinalRound)
-                );
-            }
-            advanceTournamentKnockouts(comp);
+            buildStraightKnockout(comp);
         }
 
         db.competitions.unshift(comp);
@@ -2916,6 +3545,64 @@ document.getElementById("competitionForm").addEventListener("submit", function(e
 });
 
 /* =========================================================
+   RESHUFFLE FIXTURES ENGINE
+   ========================================================= */
+
+function canReshuffleCompetition(comp){
+    if(!comp) return false;
+    if(comp.mode === "league"){
+        return (comp.fixtures || []).every(f=>f.status !== "completed");
+    }
+    if(comp.mode === "lvl"){
+        return (comp.fixtures || []).every(f=>f.status !== "completed");
+    }
+    if(comp.mode === "tournament"){
+        if(comp.stageMode === "groups_ko"){
+            return (comp.groupMatches || []).every(m=>m.status !== "completed");
+        }
+        return (comp.knockoutTies || []).every(t=>(t.legs || []).every(l=>l.status !== "completed"));
+    }
+    return false;
+}
+
+function reshuffleCompetition(compId){
+    const db = getDB();
+    const comp = db.competitions.find(c=>c.id===compId);
+    if(!comp) return;
+
+    if(!canReshuffleCompetition(comp)){
+        return toast("Cannot reshuffle after matches have already been scored.", "error");
+    }
+
+    if(comp.mode === "league"){
+        comp.fixtures = generateRoundRobinPairings(shuffle([...comp.participants]), comp.legs);
+    }else if(comp.mode === "lvl"){
+        const shuffledB = shuffle([...comp.sideB]);
+        comp.fixtures = comp.sideA.map((aId, idx)=>({
+            id: uid("LVL"),
+            matchNum: idx + 1,
+            playerA: aId,
+            playerB: shuffledB[idx],
+            scoreA: null,
+            scoreB: null,
+            status: "pending"
+        }));
+    }else if(comp.mode === "tournament"){
+        if(comp.stageMode === "groups_ko"){
+            buildTournamentGroups(comp);
+        }else{
+            buildStraightKnockout(comp);
+        }
+    }
+
+    saveDB(db);
+    renderAll();
+    if(activeViewCompId === comp.id) renderCompetitionViewer(comp.id);
+    if(activeShowcaseCompId === comp.id) renderTournamentShowcase(comp.id);
+    toast("Fixtures reshuffled!");
+}
+
+/* =========================================================
    STANDINGS & ADVANCEMENT ENGINE
    ========================================================= */
 
@@ -2974,12 +3661,24 @@ function checkGroupStageCompletion(comp){
         return;
     }
 
-    const qualifiers = [];
-    comp.groups.forEach(g=>{
+    const groupTops = comp.groups.map(g=>{
         const table = computeTable(g.players, comp.groupMatches.filter(m=>m.groupId===g.id));
-        if(table[0]) qualifiers.push(table[0].id);
-        if(table[1]) qualifiers.push(table[1].id);
+        return [table[0]?.id || null, table[1]?.id || null];
     });
+    const qualifiers = [];
+    for(let i = 0; i < groupTops.length; i += 2){
+        const gA = groupTops[i];
+        const gB = groupTops[i + 1];
+        if(gA && gB){
+            if(gA[0]) qualifiers.push(gA[0]);
+            if(gB[1]) qualifiers.push(gB[1]);
+            if(gB[0]) qualifiers.push(gB[0]);
+            if(gA[1]) qualifiers.push(gA[1]);
+        }else if(gA){
+            if(gA[0]) qualifiers.push(gA[0]);
+            if(gA[1]) qualifiers.push(gA[1]);
+        }
+    }
 
     const size = nextPowerOfTwo(qualifiers.length);
     const slots = [...qualifiers];
@@ -3134,7 +3833,7 @@ function advanceTournamentKnockouts(comp){
 }
 
 /* =========================================================
-   UNIFIED SCORE SUBMISSION & RECALCULATION ENGINE
+   UNIFIED SCORE SUBMISSION, EDIT & RESET ENGINE
    ========================================================= */
 
 function openScoreModal(ctxType, compId, matchId, legIndex=0){
@@ -3146,6 +3845,8 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
     document.getElementById("scoreHomeInput").value = "0";
     document.getElementById("scoreAwayInput").value = "0";
     document.getElementById("scoreIsEditing").value = "0";
+    const resetBtn = document.getElementById("scoreResetBtn");
+    resetBtn.classList.add("hidden");
 
     const hint = document.getElementById("scoreRuleHint");
     hint.textContent = "";
@@ -3163,6 +3864,7 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
         if(isEdit){
             document.getElementById("scoreHomeInput").value = m.score1 ?? 0;
             document.getElementById("scoreAwayInput").value = m.score2 ?? 0;
+            resetBtn.classList.remove("hidden");
         }
         hint.textContent = m.type === "Ranked"
             ? (isEdit ? "Editing ranked match: previous ELO change is reversed and recalculated." : "Ranked match: ELO ratings update automatically.")
@@ -3184,6 +3886,7 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
             if(isEdit){
                 document.getElementById("scoreHomeInput").value = fx.homeScore ?? 0;
                 document.getElementById("scoreAwayInput").value = fx.awayScore ?? 0;
+                resetBtn.classList.remove("hidden");
                 hint.textContent = "Editing completed league score: standings, stats, and ELO will recalculate.";
             }
         }else if(comp.mode === "lvl"){
@@ -3199,6 +3902,7 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
             if(isEdit){
                 document.getElementById("scoreHomeInput").value = fx.scoreA ?? 0;
                 document.getElementById("scoreAwayInput").value = fx.scoreB ?? 0;
+                resetBtn.classList.remove("hidden");
                 hint.textContent = "Editing completed H2H score: war points, winner, and ELO will recalculate.";
             }
         }else if(comp.mode === "tournament"){
@@ -3214,6 +3918,7 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
                 if(isEdit){
                     document.getElementById("scoreHomeInput").value = gm.homeScore ?? 0;
                     document.getElementById("scoreAwayInput").value = gm.awayScore ?? 0;
+                    resetBtn.classList.remove("hidden");
                     hint.textContent = "Editing group score: group standings, qualifiers, and ELO will recalculate.";
                 }
             }else{
@@ -3230,6 +3935,7 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
                 if(isEdit){
                     document.getElementById("scoreHomeInput").value = leg.homeScore ?? 0;
                     document.getElementById("scoreAwayInput").value = leg.awayScore ?? 0;
+                    resetBtn.classList.remove("hidden");
                 }
                 if(leg.leg === tie.legs.length){
                     hint.textContent = "Deciding leg: aggregate cannot finish tied—enter a winning score if overall tie is level.";
@@ -3241,6 +3947,89 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
     }
 
     openModal("scoreModal", false);
+}
+
+function resetScoreToPending(){
+    const ctxType = document.getElementById("scoreContextType").value;
+    const compId = document.getElementById("scoreCompId").value;
+    const matchId = document.getElementById("scoreMatchId").value;
+    const legIndex = Number(document.getElementById("scoreLegIndex").value) || 0;
+    const db = getDB();
+
+    if(ctxType === "1v1"){
+        const m = db.matches.find(x=>x.id===matchId);
+        if(!m || m.status !== "completed") return;
+        revertPlayerStats(db, m.player1, m.player2, m.score1, m.score2, m.eloChange1, m.eloChange2, m.type === "Ranked");
+        m.score1 = null;
+        m.score2 = null;
+        m.eloChange1 = 0;
+        m.eloChange2 = 0;
+        m.winner = null;
+        m.status = "pending";
+        saveDB(db);
+        closeModal("scoreModal");
+        renderAll();
+        toast("1v1 reset to pending.");
+        return;
+    }
+
+    const comp = db.competitions.find(x=>x.id===compId);
+    if(!comp) return;
+
+    if(comp.mode === "league"){
+        const fx = comp.fixtures.find(x=>x.id===matchId);
+        if(!fx || fx.status !== "completed") return;
+        revertPlayerStats(db, fx.home, fx.away, fx.homeScore, fx.awayScore, fx.eloChange1, fx.eloChange2, true);
+        fx.homeScore = null;
+        fx.awayScore = null;
+        fx.eloChange1 = 0;
+        fx.eloChange2 = 0;
+        fx.status = "pending";
+        comp.champion = null;
+        comp.status = "active";
+    }else if(comp.mode === "lvl"){
+        const fx = comp.fixtures.find(x=>x.id===matchId);
+        if(!fx || fx.status !== "completed") return;
+        revertPlayerStats(db, fx.playerA, fx.playerB, fx.scoreA, fx.scoreB, fx.eloChangeA, fx.eloChangeB, true);
+        fx.scoreA = null;
+        fx.scoreB = null;
+        fx.eloChangeA = 0;
+        fx.eloChangeB = 0;
+        fx.status = "pending";
+        comp.winnerSide = null;
+        comp.status = "active";
+    }else if(comp.mode === "tournament"){
+        const gm = comp.groupMatches.find(x=>x.id===matchId);
+        if(gm && gm.status === "completed"){
+            revertPlayerStats(db, gm.home, gm.away, gm.homeScore, gm.awayScore, gm.eloChange1, gm.eloChange2, true);
+            gm.homeScore = null;
+            gm.awayScore = null;
+            gm.eloChange1 = 0;
+            gm.eloChange2 = 0;
+            gm.status = "pending";
+            checkGroupStageCompletion(comp);
+        }else{
+            const tie = comp.knockoutTies.find(x=>x.id===matchId);
+            const leg = tie?.legs?.[legIndex];
+            if(!tie || !leg || leg.status !== "completed") return;
+            revertPlayerStats(db, leg.home, leg.away, leg.homeScore, leg.awayScore, leg.eloChange1, leg.eloChange2, true);
+            leg.homeScore = null;
+            leg.awayScore = null;
+            leg.eloChange1 = 0;
+            leg.eloChange2 = 0;
+            leg.status = "pending";
+            tie.winner = null;
+            tie.status = "pending";
+            advanceTournamentKnockouts(comp);
+        }
+    }
+
+    saveDB(db);
+    closeModal("scoreModal");
+    renderAll();
+    if(activeViewCompId === comp.id) renderCompetitionViewer(comp.id);
+    if(activeShowcaseCompId === comp.id) renderTournamentShowcase(comp.id);
+    toast("Fixture reset to pending.");
 }
 
 function applyPlayerStats(db, id1, id2, s1, s2, updateElo){
@@ -3347,22 +4136,9 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
         m.status = "completed";
         m.winner = s1 > s2 ? m.player1 : s2 > s1 ? m.player2 : null;
 
-        if(isEdit && m.type === "Ranked"){
-            const deltas = recalculateMatchEloChange(db, m.player1, m.player2, s1, s2, m.eloChange1, m.eloChange2, true);
-            const p1 = db.players.find(p=>p.id===m.player1);
-            const p2 = db.players.find(p=>p.id===m.player2);
-            if(p1 && p2){
-                if(s1 > s2){ p1.wins++; p2.losses++; }
-                else if(s2 > s1){ p2.wins++; p1.losses++; }
-                else { p1.draws++; p2.draws++; }
-            }
-            m.eloChange1 = deltas.d1;
-            m.eloChange2 = deltas.d2;
-        }else{
-            const deltas = applyPlayerStats(db, m.player1, m.player2, s1, s2, m.type === "Ranked");
-            m.eloChange1 = deltas.d1;
-            m.eloChange2 = deltas.d2;
-        }
+        const deltas = applyPlayerStats(db, m.player1, m.player2, s1, s2, m.type === "Ranked");
+        m.eloChange1 = deltas.d1;
+        m.eloChange2 = deltas.d2;
 
         saveDB(db);
         closeModal("scoreModal");
@@ -3387,22 +4163,9 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
         fx.awayScore = s2;
         fx.status = "completed";
 
-        if(isEdit){
-            const deltas = recalculateMatchEloChange(db, fx.home, fx.away, s1, s2, fx.eloChange1, fx.eloChange2, true);
-            const p1 = db.players.find(p=>p.id===fx.home);
-            const p2 = db.players.find(p=>p.id===fx.away);
-            if(p1 && p2){
-                if(s1 > s2){ p1.wins++; p2.losses++; }
-                else if(s2 > s1){ p2.wins++; p1.losses++; }
-                else { p1.draws++; p2.draws++; }
-            }
-            fx.eloChange1 = deltas.d1;
-            fx.eloChange2 = deltas.d2;
-        }else{
-            const deltas = applyPlayerStats(db, fx.home, fx.away, s1, s2, true);
-            fx.eloChange1 = deltas.d1;
-            fx.eloChange2 = deltas.d2;
-        }
+        const deltas = applyPlayerStats(db, fx.home, fx.away, s1, s2, true);
+        fx.eloChange1 = deltas.d1;
+        fx.eloChange2 = deltas.d2;
 
         if(comp.fixtures.every(x=>x.status === "completed")){
             const table = computeTable(comp.participants, comp.fixtures);
@@ -3425,22 +4188,9 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
         fx.scoreB = s2;
         fx.status = "completed";
 
-        if(isEdit){
-            const deltas = recalculateMatchEloChange(db, fx.playerA, fx.playerB, s1, s2, fx.eloChangeA, fx.eloChangeB, true);
-            const p1 = db.players.find(p=>p.id===fx.playerA);
-            const p2 = db.players.find(p=>p.id===fx.playerB);
-            if(p1 && p2){
-                if(s1 > s2){ p1.wins++; p2.losses++; }
-                else if(s2 > s1){ p2.wins++; p1.losses++; }
-                else { p1.draws++; p2.draws++; }
-            }
-            fx.eloChangeA = deltas.d1;
-            fx.eloChangeB = deltas.d2;
-        }else{
-            const deltas = applyPlayerStats(db, fx.playerA, fx.playerB, s1, s2, true);
-            fx.eloChangeA = deltas.d1;
-            fx.eloChangeB = deltas.d2;
-        }
+        const deltas = applyPlayerStats(db, fx.playerA, fx.playerB, s1, s2, true);
+        fx.eloChangeA = deltas.d1;
+        fx.eloChangeB = deltas.d2;
 
         if(comp.fixtures.every(x=>x.status === "completed")){
             let ptsA = 0, ptsB = 0, gfA = 0, gfB = 0;
@@ -3470,22 +4220,9 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
             gm.awayScore = s2;
             gm.status = "completed";
 
-            if(isEdit){
-                const deltas = recalculateMatchEloChange(db, gm.home, gm.away, s1, s2, gm.eloChange1, gm.eloChange2, true);
-                const p1 = db.players.find(p=>p.id===gm.home);
-                const p2 = db.players.find(p=>p.id===gm.away);
-                if(p1 && p2){
-                    if(s1 > s2){ p1.wins++; p2.losses++; }
-                    else if(s2 > s1){ p2.wins++; p1.losses++; }
-                    else { p1.draws++; p2.draws++; }
-                }
-                gm.eloChange1 = deltas.d1;
-                gm.eloChange2 = deltas.d2;
-            }else{
-                const deltas = applyPlayerStats(db, gm.home, gm.away, s1, s2, true);
-                gm.eloChange1 = deltas.d1;
-                gm.eloChange2 = deltas.d2;
-            }
+            const deltas = applyPlayerStats(db, gm.home, gm.away, s1, s2, true);
+            gm.eloChange1 = deltas.d1;
+            gm.eloChange2 = deltas.d2;
 
             checkGroupStageCompletion(comp);
         }else{
@@ -3518,22 +4255,9 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
             leg.awayScore = s2;
             leg.status = "completed";
 
-            if(isEdit){
-                const deltas = recalculateMatchEloChange(db, leg.home, leg.away, s1, s2, leg.eloChange1, leg.eloChange2, true);
-                const p1 = db.players.find(p=>p.id===leg.home);
-                const p2 = db.players.find(p=>p.id===leg.away);
-                if(p1 && p2){
-                    if(s1 > s2){ p1.wins++; p2.losses++; }
-                    else if(s2 > s1){ p2.wins++; p1.losses++; }
-                    else { p1.draws++; p2.draws++; }
-                }
-                leg.eloChange1 = deltas.d1;
-                leg.eloChange2 = deltas.d2;
-            }else{
-                const deltas = applyPlayerStats(db, leg.home, leg.away, s1, s2, true);
-                leg.eloChange1 = deltas.d1;
-                leg.eloChange2 = deltas.d2;
-            }
+            const deltas = applyPlayerStats(db, leg.home, leg.away, s1, s2, true);
+            leg.eloChange1 = deltas.d1;
+            leg.eloChange2 = deltas.d2;
 
             const allDone = tie.legs.every(l=>l.status === "completed" || l.status === "bye");
             if(allDone){
@@ -3555,6 +4279,284 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
     if(activeShowcaseCompId === comp.id) renderTournamentShowcase(comp.id);
     toast("Result saved.");
 });
+
+/* =========================================================
+   CLEAN BORDERLESS POSTER MODAL & PNG EXPORTS
+   ========================================================= */
+
+function open1v1Poster(matchId){
+    const m = getDB().matches.find(x=>x.id===matchId);
+    if(!m) return;
+    posterState = { type: "1v1", id: matchId, variant: "card" };
+    document.getElementById("posterVariantSelect").classList.add("hidden");
+    renderPosterCard();
+    const modal = document.getElementById("posterModal");
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+}
+
+function openCompetitionPoster(compId){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    if(!comp) return;
+    const varSel = document.getElementById("posterVariantSelect");
+
+    if(comp.mode === "league"){
+        const days = [...new Set((comp.fixtures || []).map(f=>f.matchday))].sort((a,b)=>a-b);
+        varSel.innerHTML = `<option value="standings">League Standings</option>` +
+            days.map(d=>`<option value="md_${d}">Matchday ${d} Fixtures</option>`).join("");
+        varSel.classList.remove("hidden");
+        posterState = { type: "league", id: compId, variant: "standings" };
+    }else if(comp.mode === "lvl"){
+        varSel.classList.add("hidden");
+        posterState = { type: "lvl", id: compId, variant: "war" };
+    }else if(comp.mode === "tournament"){
+        if(comp.status === "completed" && comp.champion){
+            openTournamentShowcase(compId);
+            return;
+        }
+        if(comp.stageMode === "groups_ko" && comp.groups.length){
+            varSel.innerHTML = comp.groups.map(g=>`<option value="grp_${g.id}">${escapeHTML(g.name)} Standings &amp; Fixtures</option>`).join("");
+            varSel.classList.remove("hidden");
+            posterState = { type: "tournament_group", id: compId, variant: "grp_" + comp.groups[0].id };
+        }else{
+            openTournamentShowcase(compId);
+            return;
+        }
+    }
+
+    renderPosterCard();
+    const modal = document.getElementById("posterModal");
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+}
+
+function changePosterVariant(val){
+    posterState.variant = val;
+    renderPosterCard();
+}
+
+function closePosterModal(){
+    const modal = document.getElementById("posterModal");
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+}
+
+function renderPosterCard(){
+    const card = document.getElementById("posterCard");
+    const db = getDB();
+
+    if(posterState.type === "1v1"){
+        const m = db.matches.find(x=>x.id===posterState.id);
+        if(!m) return;
+        const p1 = findPlayer(m.player1), p2 = findPlayer(m.player2);
+        const n1 = p1 ? p1.username : "Unknown";
+        const n2 = p2 ? p2.username : "Unknown";
+        const isDone = m.status === "completed";
+        const win1 = isDone && m.winner === m.player1;
+        const win2 = isDone && m.winner === m.player2;
+        const d1 = m.type === "Ranked" && isDone && m.eloChange1 ? ` (${m.eloChange1>=0?"+"+m.eloChange1:m.eloChange1})` : "";
+        const d2 = m.type === "Ranked" && isDone && m.eloChange2 ? ` (${m.eloChange2>=0?"+"+m.eloChange2:m.eloChange2})` : "";
+
+        card.innerHTML = `
+            <div class="poster-brand-row">
+                <div class="poster-brand-left">⚽ MATCHLINE • 1v1</div>
+                <span class="poster-badge ${isDone ? "is-gold" : ""}">${isDone ? "FULL TIME" : "UPCOMING FIXTURE"}</span>
+            </div>
+            <div class="poster-title">${escapeHTML(m.type)} Matchup</div>
+            <div class="poster-sub">${formatDate(m.createdAt)}</div>
+            <div class="poster-versus">
+                <div class="poster-side">
+                    <strong style="${win1 ? "color:#fde68a;" : ""}">${win1 ? "👑 " : ""}${escapeHTML(n1)}</strong>
+                    <small>${p1 ? escapeHTML(p1.clan) : ""}${escapeHTML(d1)}</small>
+                </div>
+                <div class="poster-score-box ${isDone ? "is-gold" : ""}">${isDone ? `${m.score1} - ${m.score2}` : "VS"}</div>
+                <div class="poster-side">
+                    <strong style="${win2 ? "color:#fde68a;" : ""}">${win2 ? "👑 " : ""}${escapeHTML(n2)}</strong>
+                    <small>${p2 ? escapeHTML(p2.clan) : ""}${escapeHTML(d2)}</small>
+                </div>
+            </div>
+            <div class="poster-watermark">
+                <span>MATCHLINE</span>
+                <span>by Sibonelo Innocent Kheswa</span>
+            </div>
+        `;
+        return;
+    }
+
+    const comp = db.competitions.find(c=>c.id===posterState.id);
+    if(!comp) return;
+
+    if(posterState.type === "league"){
+        if(posterState.variant === "standings"){
+            const table = computeTable(comp.participants, comp.fixtures);
+            const done = comp.fixtures.filter(f=>f.status==="completed").length;
+            card.innerHTML = `
+                <div class="poster-brand-row">
+                    <div class="poster-brand-left">⚽ MATCHLINE • LEAGUE</div>
+                    <span class="poster-badge ${comp.status==="completed" ? "is-gold" : ""}">${comp.status==="completed" ? "FINAL TABLE" : `${done}/${comp.fixtures.length} PLAYED`}</span>
+                </div>
+                <div class="poster-title">${escapeHTML(comp.name)}</div>
+                <div class="poster-sub">${comp.legs === 2 ? "Two-Legged League" : "Single-Leg League"}${comp.champion ? ` • 👑 Champion: ${escapeHTML(playerName(comp.champion))}` : ""}</div>
+                <div class="table-wrap" style="background:rgba(7,15,29,.78);">
+                    <table style="min-width:100%;">
+                        <thead>
+                            <tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr>
+                        </thead>
+                        <tbody>
+                            ${table.map((r,i)=>`
+                                <tr class="${i===0 && comp.status==="completed" ? "qualify-row" : ""}">
+                                    <td class="rank">${i+1}</td>
+                                    <td><strong>${i===0 && comp.champion===r.id ? "👑 " : ""}${escapeHTML(playerName(r.id))}</strong></td>
+                                    <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+                                    <td>${r.gd>0?"+"+r.gd:r.gd}</td>
+                                    <td><strong>${r.pts}</strong></td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="poster-watermark">
+                    <span>MATCHLINE</span>
+                    <span>by Sibonelo Innocent Kheswa</span>
+                </div>
+            `;
+        }else{
+            const day = Number(posterState.variant.replace("md_",""));
+            const dayFixtures = comp.fixtures.filter(f=>f.matchday === day);
+            card.innerHTML = `
+                <div class="poster-brand-row">
+                    <div class="poster-brand-left">⚽ MATCHLINE • MATCHDAY ${day}</div>
+                    <span class="poster-badge">${comp.legs === 2 ? "2-LEG LEAGUE" : "1-LEG LEAGUE"}</span>
+                </div>
+                <div class="poster-title">${escapeHTML(comp.name)}</div>
+                <div class="poster-sub">Matchday ${day} Fixtures &amp; Results</div>
+                <div class="poster-fixture-list">
+                    ${dayFixtures.map(fx=>{
+                        const done = fx.status === "completed";
+                        const w1 = done && fx.homeScore > fx.awayScore;
+                        const w2 = done && fx.awayScore > fx.homeScore;
+                        return `
+                            <div class="poster-fixture-row">
+                                <div class="pf-left ${w1 ? "pf-win" : ""}">${escapeHTML(playerName(fx.home))}</div>
+                                <div class="pf-mid">${done ? `${fx.homeScore} - ${fx.awayScore}` : "VS"}</div>
+                                <div class="pf-right ${w2 ? "pf-win" : ""}">${escapeHTML(playerName(fx.away))}</div>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+                <div class="poster-watermark">
+                    <span>MATCHLINE</span>
+                    <span>by Sibonelo Innocent Kheswa</span>
+                </div>
+            `;
+        }
+        return;
+    }
+
+    if(posterState.type === "lvl"){
+        let ptsA = 0, ptsB = 0, wA = 0, wB = 0, dr = 0;
+        comp.fixtures.forEach(fx=>{
+            if(fx.status !== "completed") return;
+            if(fx.scoreA > fx.scoreB){ ptsA += 3; wA++; }
+            else if(fx.scoreB > fx.scoreA){ ptsB += 3; wB++; }
+            else { ptsA += 1; ptsB += 1; dr++; }
+        });
+        const done = comp.fixtures.filter(f=>f.status==="completed").length;
+        card.innerHTML = `
+            <div class="poster-brand-row">
+                <div class="poster-brand-left">🔥 MATCHLINE • ${comp.squadSize}v${comp.squadSize} WAR</div>
+                <span class="poster-badge ${comp.status==="completed" ? "is-gold" : ""}">${comp.status==="completed" ? "WAR COMPLETE" : `${done}/${comp.fixtures.length} PLAYED`}</span>
+            </div>
+            <div class="poster-title">${escapeHTML(comp.name)}</div>
+            <div class="poster-sub">${comp.winnerSide ? `🏆 Winner: ${escapeHTML(comp.winnerSide)}` : "Cross-League Head-to-Head"}</div>
+            <div class="poster-versus" style="padding:14px;">
+                <div class="poster-side">
+                    <strong>${escapeHTML(comp.sideAName)}</strong>
+                    <small>${wA}W ${dr}D ${wB}L</small>
+                </div>
+                <div class="poster-score-box ${comp.status==="completed" ? "is-gold" : ""}">${ptsA} - ${ptsB}</div>
+                <div class="poster-side">
+                    <strong>${escapeHTML(comp.sideBName)}</strong>
+                    <small>${wB}W ${dr}D ${wA}L</small>
+                </div>
+            </div>
+            <div class="poster-fixture-list">
+                ${comp.fixtures.map(fx=>{
+                    const isDone = fx.status === "completed";
+                    const w1 = isDone && fx.scoreA > fx.scoreB;
+                    const w2 = isDone && fx.scoreB > fx.scoreA;
+                    return `
+                        <div class="poster-fixture-row">
+                            <div class="pf-left ${w1 ? "pf-win" : ""}">${escapeHTML(playerName(fx.playerA))}</div>
+                            <div class="pf-mid">${isDone ? `${fx.scoreA} - ${fx.scoreB}` : "VS"}</div>
+                            <div class="pf-right ${w2 ? "pf-win" : ""}">${escapeHTML(playerName(fx.playerB))}</div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+            <div class="poster-watermark">
+                <span>MATCHLINE</span>
+                <span>by Sibonelo Innocent Kheswa</span>
+            </div>
+        `;
+        return;
+    }
+
+    if(posterState.type === "tournament_group"){
+        const gid = posterState.variant.replace("grp_","");
+        const grp = comp.groups.find(g=>g.id===gid) || comp.groups[0];
+        if(!grp) return;
+        const gMatches = comp.groupMatches.filter(m=>m.groupId===grp.id);
+        const table = computeTable(grp.players, gMatches);
+        card.innerHTML = `
+            <div class="poster-brand-row">
+                <div class="poster-brand-left">🏆 MATCHLINE • ${escapeHTML(grp.name.toUpperCase())}</div>
+                <span class="poster-badge">TOP 2 QUALIFY</span>
+            </div>
+            <div class="poster-title">${escapeHTML(comp.name)}</div>
+            <div class="poster-sub">${escapeHTML(grp.name)} Standings &amp; Results</div>
+            <div class="table-wrap" style="background:rgba(7,15,29,.78);margin-bottom:12px;">
+                <table style="min-width:100%;">
+                    <thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead>
+                    <tbody>
+                        ${table.map((r,i)=>`
+                            <tr class="${i < 2 ? "qualify-row" : ""}">
+                                <td class="rank">${i+1}</td>
+                                <td><strong>${escapeHTML(playerName(r.id))}</strong></td>
+                                <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+                                <td>${r.gd>0?"+"+r.gd:r.gd}</td>
+                                <td><strong>${r.pts}</strong></td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+            <div class="poster-fixture-list">
+                ${gMatches.map(m=>{
+                    const isDone = m.status === "completed";
+                    return `
+                        <div class="poster-fixture-row">
+                            <div class="pf-left">${escapeHTML(playerName(m.home))}</div>
+                            <div class="pf-mid">${isDone ? `${m.homeScore} - ${m.awayScore}` : `L${m.leg}`}</div>
+                            <div class="pf-right">${escapeHTML(playerName(m.away))}</div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+            <div class="poster-watermark">
+                <span>MATCHLINE</span>
+                <span>by Sibonelo Innocent Kheswa</span>
+            </div>
+        `;
+    }
+}
+
+function exportActivePosterPNG(){
+    if(posterState.type === "1v1") return export1v1Image(posterState.id);
+    if(posterState.type === "league") return exportLeagueImage(posterState.id, posterState.variant);
+    if(posterState.type === "lvl") return exportLvlImage(posterState.id);
+    if(posterState.type === "tournament_group") return exportGroupImage(posterState.id, posterState.variant.replace("grp_",""));
+}
 
 /* =========================================================
    ESPORTS KNOCKOUT BRACKET & CHAMPIONSHIP PRESENTATION
@@ -3689,10 +4691,10 @@ function renderChampionshipPresentationHTML(comp, inShowcase=false){
                     <span>Platform: <strong>MATCHLINE</strong></span>
                 </div>
 
-                <div class="champ-actions">
+                <div class="champ-actions admin-only">
                     <button type="button" class="btn btn-gold btn-small" onclick="exportChampionImage('${comp.id}')">🏆 Export Champion Image</button>
                     <button type="button" class="btn btn-primary btn-small" onclick="exportBracketImage('${comp.id}')">🖼️ Export Full Bracket</button>
-                    ${!inShowcase ? `<button type="button" class="btn btn-purple btn-small admin-only" onclick="openTournamentShowcase('${comp.id}')">🎬 Full Showcase</button>` : ""}
+                    ${!inShowcase ? `<button type="button" class="btn btn-purple btn-small" onclick="openTournamentShowcase('${comp.id}')">🎬 Full Showcase</button>` : ""}
                 </div>
             </div>
         </div>
@@ -3988,7 +4990,7 @@ function renderTournamentShowcase(compId){
 }
 
 /* =========================================================
-   CANVAS IMAGE EXPORTS (COMPLETE BRACKET & CHAMPION CARD)
+   CANVAS IMAGE EXPORTS (1v1, LEAGUE, LVL, GROUP, BRACKET, CHAMPION)
    ========================================================= */
 
 function roundRectPath(ctx, x, y, w, h, r){
@@ -4016,6 +5018,18 @@ function truncateCanvasText(ctx, text, maxWidth){
     return out + "...";
 }
 
+function drawSubtleWatermark(ctx, width, height, padX=54){
+    ctx.save();
+    ctx.fillStyle = "rgba(148,163,184,0.52)";
+    ctx.font = "600 13px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("MATCHLINE", padX, height - 24);
+    ctx.textAlign = "right";
+    ctx.fillText("by Sibonelo Innocent Kheswa", width - padX, height - 24);
+    ctx.textAlign = "left";
+    ctx.restore();
+}
+
 function drawCanvasTrophy(ctx, cx, cy, scale=1){
     ctx.save();
     ctx.translate(cx, cy);
@@ -4026,7 +5040,6 @@ function drawCanvasTrophy(ctx, cx, cy, scale=1){
     grad.addColorStop(0.5, "#fbbf24");
     grad.addColorStop(1, "#b45309");
 
-    // Handles
     ctx.strokeStyle = "#f59e0b";
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -4036,7 +5049,6 @@ function drawCanvasTrophy(ctx, cx, cy, scale=1){
     ctx.arc(18, -8, 9, Math.PI * 1.5, Math.PI * 0.5);
     ctx.stroke();
 
-    // Cup body
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(-18, -24);
@@ -4046,7 +5058,6 @@ function drawCanvasTrophy(ctx, cx, cy, scale=1){
     ctx.closePath();
     ctx.fill();
 
-    // Stem & Base
     ctx.fillStyle = "#d97706";
     ctx.fillRect(-4, 8, 8, 12);
     ctx.fillStyle = grad;
@@ -4122,6 +5133,378 @@ async function sharePreviewImage(){
     toast("Use Download PNG or press & hold the image to save.", "error");
 }
 
+function drawPosterCanvasShell(width, height, tagText, pillText, isGold=false){
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+
+    const bg = ctx.createLinearGradient(0, 0, width, height);
+    bg.addColorStop(0, "#050b14");
+    bg.addColorStop(0.55, "#0a1629");
+    bg.addColorStop(1, "#07111f");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(width * 0.8, 80, 20, width * 0.8, 80, 420);
+    glow.addColorStop(0, isGold ? "rgba(245,158,11,0.18)" : "rgba(56,189,248,0.14)");
+    glow.addColorStop(1, "transparent");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    roundRectPath(ctx, 28, 28, width - 56, height - 56, 22);
+    ctx.strokeStyle = isGold ? "rgba(245,158,11,0.42)" : "rgba(56,189,248,0.26)";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "900 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(tagText, 56, 76);
+
+    ctx.font = "800 13px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    const pw = ctx.measureText(pillText).width + 26;
+    roundRectPath(ctx, width - 56 - pw, 54, pw, 30, 15);
+    ctx.fillStyle = isGold ? "rgba(245,158,11,0.18)" : "rgba(59,130,246,0.16)";
+    ctx.fill();
+    ctx.strokeStyle = isGold ? "rgba(245,158,11,0.55)" : "rgba(59,130,246,0.45)";
+    ctx.stroke();
+    ctx.fillStyle = isGold ? "#fde68a" : "#93c5fd";
+    ctx.fillText(pillText, width - 56 - pw + 13, 74);
+
+    return { canvas, ctx };
+}
+
+function export1v1Image(matchId){
+    const m = getDB().matches.find(x=>x.id===matchId);
+    if(!m) return;
+    const p1 = findPlayer(m.player1), p2 = findPlayer(m.player2);
+    const n1 = p1 ? p1.username : "Unknown";
+    const n2 = p2 ? p2.username : "Unknown";
+    const isDone = m.status === "completed";
+
+    const W = 1080, H = 680;
+    const { canvas, ctx } = drawPosterCanvasShell(W, H, "⚽ MATCHLINE • 1v1", isDone ? "FULL TIME" : "UPCOMING FIXTURE", isDone);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 36px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(`${m.type.toUpperCase()} MATCHUP`, W / 2, 155);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(formatDate(m.createdAt), W / 2, 190);
+
+    roundRectPath(ctx, 70, 235, W - 140, 290, 22);
+    ctx.fillStyle = "rgba(7,15,29,0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "#243957";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const win1 = isDone && m.winner === m.player1;
+    const win2 = isDone && m.winner === m.player2;
+
+    ctx.fillStyle = win1 ? "#fde68a" : "#ffffff";
+    ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, (win1 ? "👑 " : "") + n1, 310), 265, 365);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    const d1 = m.type === "Ranked" && isDone && m.eloChange1 ? ` (${m.eloChange1>=0?"+"+m.eloChange1:m.eloChange1})` : "";
+    ctx.fillText((p1 ? p1.clan : "") + d1, 265, 405);
+
+    ctx.fillStyle = win2 ? "#fde68a" : "#ffffff";
+    ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, (win2 ? "👑 " : "") + n2, 310), W - 265, 365);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    const d2 = m.type === "Ranked" && isDone && m.eloChange2 ? ` (${m.eloChange2>=0?"+"+m.eloChange2:m.eloChange2})` : "";
+    ctx.fillText((p2 ? p2.clan : "") + d2, W - 265, 405);
+
+    roundRectPath(ctx, W / 2 - 95, 330, 190, 92, 16);
+    ctx.fillStyle = isDone ? "rgba(245,158,11,0.16)" : "rgba(59,130,246,0.16)";
+    ctx.fill();
+    ctx.strokeStyle = isDone ? "rgba(245,158,11,0.55)" : "rgba(59,130,246,0.45)";
+    ctx.stroke();
+    ctx.fillStyle = isDone ? "#fde68a" : "#93c5fd";
+    ctx.font = "900 44px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(isDone ? `${m.score1} - ${m.score2}` : "VS", W / 2, 392);
+
+    ctx.textAlign = "left";
+    drawSubtleWatermark(ctx, W, H, 56);
+    downloadOrShareCanvas(canvas, `matchline-1v1-${n1}-vs-${n2}.png`.toLowerCase().replace(/[^a-z0-9.-]+/g,"-"), `${n1} vs ${n2}`);
+}
+
+function exportLeagueImage(compId, variant="standings"){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    if(!comp) return;
+    const W = 1080;
+
+    if(variant === "standings"){
+        const table = computeTable(comp.participants, comp.fixtures);
+        const rowH = 50;
+        const H = 290 + table.length * rowH + 80;
+        const done = comp.fixtures.filter(f=>f.status==="completed").length;
+        const { canvas, ctx } = drawPosterCanvasShell(W, H, "⚽ MATCHLINE • LEAGUE", comp.status==="completed" ? "FINAL TABLE" : `${done}/${comp.fixtures.length} PLAYED`, comp.status==="completed");
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, comp.name, W - 140), W / 2, 145);
+
+        ctx.fillStyle = comp.champion ? "#fde68a" : "#94a3b8";
+        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(comp.champion ? `👑 Champion: ${playerName(comp.champion)}` : `${comp.legs===2?"Two-Legged":"Single-Leg"} League Standings`, W / 2, 180);
+        ctx.textAlign = "left";
+
+        const startY = 220;
+        roundRectPath(ctx, 56, startY, W - 112, 42, 10);
+        ctx.fillStyle = "#0d1b31";
+        ctx.fill();
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "800 13px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        const cols = [78, 130, 560, 625, 690, 755, 835, 935];
+        ["#","PLAYER","P","W","D","L","GD","PTS"].forEach((h, i)=>ctx.fillText(h, cols[i], startY + 26));
+
+        table.forEach((r, idx)=>{
+            const y = startY + 50 + idx * rowH;
+            roundRectPath(ctx, 56, y, W - 112, 42, 8);
+            ctx.fillStyle = idx === 0 && comp.champion === r.id ? "rgba(245,158,11,0.14)" : "rgba(8,19,34,0.82)";
+            ctx.fill();
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = "900 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+            ctx.fillText(String(idx + 1), cols[0], y + 27);
+
+            ctx.fillStyle = "#f8fafc";
+            ctx.font = "800 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+            ctx.fillText(truncateCanvasText(ctx, (idx===0 && comp.champion===r.id ? "👑 " : "") + playerName(r.id), 390), cols[1], y + 27);
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "600 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+            [r.p, r.w, r.d, r.l, r.gd>0?"+"+r.gd:r.gd].forEach((val, ci)=>ctx.fillText(String(val), cols[ci + 2], y + 27));
+
+            ctx.fillStyle = "#60a5fa";
+            ctx.font = "900 17px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+            ctx.fillText(String(r.pts), cols[7], y + 27);
+        });
+
+        drawSubtleWatermark(ctx, W, H, 56);
+        const safe = (comp.name || "league").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+        downloadOrShareCanvas(canvas, `${safe}-standings.png`, `${comp.name} — Standings`);
+        return;
+    }
+
+    const day = Number(variant.replace("md_","")) || 1;
+    const list = comp.fixtures.filter(f=>f.matchday === day);
+    const rowH = 58;
+    const H = 250 + list.length * rowH + 80;
+    const { canvas, ctx } = drawPosterCanvasShell(W, H, `⚽ MATCHLINE • MATCHDAY ${day}`, comp.legs===2?"2-LEG LEAGUE":"1-LEG LEAGUE", false);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, comp.name, W - 140), W / 2, 145);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(`Matchday ${day} Fixtures & Results`, W / 2, 180);
+    ctx.textAlign = "left";
+
+    list.forEach((fx, idx)=>{
+        const y = 220 + idx * rowH;
+        const done = fx.status === "completed";
+        const w1 = done && fx.homeScore > fx.awayScore;
+        const w2 = done && fx.awayScore > fx.homeScore;
+
+        roundRectPath(ctx, 56, y, W - 112, 48, 10);
+        ctx.fillStyle = "rgba(8,19,34,0.85)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(36,57,87,0.75)";
+        ctx.stroke();
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = w1 ? "#34d399" : "#f8fafc";
+        ctx.font = (w1?"900 ":"700 ") + "18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, playerName(fx.home), 360), W / 2 - 76, y + 30);
+
+        ctx.textAlign = "center";
+        roundRectPath(ctx, W / 2 - 52, y + 8, 104, 32, 8);
+        ctx.fillStyle = "#0f1f36";
+        ctx.fill();
+        ctx.fillStyle = done ? "#fde68a" : "#93c5fd";
+        ctx.font = "900 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(done ? `${fx.homeScore} - ${fx.awayScore}` : "VS", W / 2, y + 30);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = w2 ? "#34d399" : "#f8fafc";
+        ctx.font = (w2?"900 ":"700 ") + "18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, playerName(fx.away), 360), W / 2 + 76, y + 30);
+    });
+
+    drawSubtleWatermark(ctx, W, H, 56);
+    const safe = (comp.name || "league").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    downloadOrShareCanvas(canvas, `${safe}-matchday-${day}.png`, `${comp.name} — Matchday ${day}`);
+}
+
+function exportLvlImage(compId){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    if(!comp) return;
+    let ptsA = 0, ptsB = 0, wA = 0, wB = 0, dr = 0;
+    comp.fixtures.forEach(fx=>{
+        if(fx.status !== "completed") return;
+        if(fx.scoreA > fx.scoreB){ ptsA += 3; wA++; }
+        else if(fx.scoreB > fx.scoreA){ ptsB += 3; wB++; }
+        else { ptsA += 1; ptsB += 1; dr++; }
+    });
+
+    const W = 1080;
+    const rowH = 54;
+    const H = 370 + comp.fixtures.length * rowH + 80;
+    const done = comp.fixtures.filter(f=>f.status==="completed").length;
+    const { canvas, ctx } = drawPosterCanvasShell(W, H, `🔥 MATCHLINE • ${comp.squadSize}v${comp.squadSize} WAR`, comp.status==="completed" ? "WAR COMPLETE" : `${done}/${comp.fixtures.length} PLAYED`, comp.status==="completed");
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, comp.name, W - 140), W / 2, 145);
+
+    ctx.fillStyle = comp.winnerSide ? "#fde68a" : "#94a3b8";
+    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(comp.winnerSide ? `🏆 Winner: ${comp.winnerSide}` : "Cross-League Head-to-Head", W / 2, 180);
+
+    roundRectPath(ctx, 56, 208, W - 112, 118, 16);
+    ctx.fillStyle = "rgba(7,15,29,0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "#243957";
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 26px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, comp.sideAName, 310), 255, 260);
+    ctx.fillText(truncateCanvasText(ctx, comp.sideBName, 310), W - 255, 260);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(`${wA}W ${dr}D ${wB}L`, 255, 292);
+    ctx.fillText(`${wB}W ${dr}D ${wA}L`, W - 255, 292);
+
+    roundRectPath(ctx, W / 2 - 88, 232, 176, 70, 12);
+    ctx.fillStyle = comp.status==="completed" ? "rgba(245,158,11,0.18)" : "rgba(59,130,246,0.18)";
+    ctx.fill();
+    ctx.fillStyle = comp.status==="completed" ? "#fde68a" : "#93c5fd";
+    ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(`${ptsA} - ${ptsB}`, W / 2, 279);
+    ctx.textAlign = "left";
+
+    comp.fixtures.forEach((fx, idx)=>{
+        const y = 350 + idx * rowH;
+        const isDone = fx.status === "completed";
+        const w1 = isDone && fx.scoreA > fx.scoreB;
+        const w2 = isDone && fx.scoreB > fx.scoreA;
+
+        roundRectPath(ctx, 56, y, W - 112, 44, 9);
+        ctx.fillStyle = "rgba(8,19,34,0.85)";
+        ctx.fill();
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = w1 ? "#34d399" : "#f8fafc";
+        ctx.font = (w1?"900 ":"700 ") + "17px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, playerName(fx.playerA), 360), W / 2 - 74, y + 28);
+
+        ctx.textAlign = "center";
+        roundRectPath(ctx, W / 2 - 48, y + 7, 96, 30, 7);
+        ctx.fillStyle = "#0f1f36";
+        ctx.fill();
+        ctx.fillStyle = isDone ? "#fde68a" : "#93c5fd";
+        ctx.font = "900 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(isDone ? `${fx.scoreA} - ${fx.scoreB}` : "VS", W / 2, y + 27);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = w2 ? "#34d399" : "#f8fafc";
+        ctx.font = (w2?"900 ":"700 ") + "17px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, playerName(fx.playerB), 360), W / 2 + 74, y + 28);
+    });
+
+    drawSubtleWatermark(ctx, W, H, 56);
+    const safe = (comp.name || "lvl").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    downloadOrShareCanvas(canvas, `${safe}-war.png`, `${comp.name} — League vs League`);
+}
+
+function exportGroupImage(compId, gid){
+    const comp = getDB().competitions.find(c=>c.id===compId);
+    if(!comp) return;
+    const grp = comp.groups.find(g=>g.id===gid) || comp.groups[0];
+    if(!grp) return;
+    const gMatches = comp.groupMatches.filter(m=>m.groupId===grp.id);
+    const table = computeTable(grp.players, gMatches);
+
+    const W = 1080;
+    const H = 260 + table.length * 48 + gMatches.length * 46 + 110;
+    const { canvas, ctx } = drawPosterCanvasShell(W, H, `🏆 MATCHLINE • ${grp.name.toUpperCase()}`, "TOP 2 QUALIFY", false);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "900 32px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(truncateCanvasText(ctx, comp.name, W - 140), W / 2, 142);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText(`${grp.name} Standings & Results`, W / 2, 175);
+    ctx.textAlign = "left";
+
+    const startY = 205;
+    const cols = [78, 130, 560, 625, 690, 755, 835, 935];
+    roundRectPath(ctx, 56, startY, W - 112, 38, 9);
+    ctx.fillStyle = "#0d1b31";
+    ctx.fill();
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "800 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ["#","PLAYER","P","W","D","L","GD","PTS"].forEach((h,i)=>ctx.fillText(h, cols[i], startY + 24));
+
+    table.forEach((r, idx)=>{
+        const y = startY + 46 + idx * 46;
+        roundRectPath(ctx, 56, y, W - 112, 40, 8);
+        ctx.fillStyle = idx < 2 ? "rgba(16,185,129,0.12)" : "rgba(8,19,34,0.82)";
+        ctx.fill();
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "900 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(String(idx + 1), cols[0], y + 25);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, playerName(r.id), 390), cols[1], y + 25);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        [r.p, r.w, r.d, r.l, r.gd>0?"+"+r.gd:r.gd].forEach((v, ci)=>ctx.fillText(String(v), cols[ci + 2], y + 25));
+        ctx.fillStyle = "#60a5fa";
+        ctx.font = "900 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(String(r.pts), cols[7], y + 25);
+    });
+
+    const fixStartY = startY + 46 + table.length * 46 + 18;
+    gMatches.forEach((m, idx)=>{
+        const y = fixStartY + idx * 44;
+        const done = m.status === "completed";
+        roundRectPath(ctx, 56, y, W - 112, 38, 8);
+        ctx.fillStyle = "rgba(8,19,34,0.8)";
+        ctx.fill();
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, playerName(m.home), 360), W / 2 - 64, y + 24);
+        ctx.textAlign = "center";
+        ctx.fillStyle = done ? "#fde68a" : "#93c5fd";
+        ctx.font = "900 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(done ? `${m.homeScore} - ${m.awayScore}` : `L${m.leg}`, W / 2, y + 24);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, playerName(m.away), 360), W / 2 + 64, y + 24);
+    });
+
+    drawSubtleWatermark(ctx, W, H, 56);
+    const safe = (comp.name || "group").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    downloadOrShareCanvas(canvas, `${safe}-${grp.name.toLowerCase().replace(/\s+/g,"-")}.png`, `${comp.name} — ${grp.name}`);
+}
+
 function exportBracketImage(compId){
     const comp = getDB().competitions.find(c=>c.id===compId);
     if(!comp || comp.mode !== "tournament"){
@@ -4154,7 +5537,6 @@ function exportBracketImage(compId){
     const ctx = canvas.getContext("2d");
     ctx.scale(scale, scale);
 
-    // Background
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
     bgGrad.addColorStop(0, "#050b14");
     bgGrad.addColorStop(0.55, "#091526");
@@ -4174,7 +5556,6 @@ function exportBracketImage(compId){
     ctx.fillStyle = glowGold;
     ctx.fillRect(0, 0, width, height);
 
-    // Header
     ctx.fillStyle = "#38bdf8";
     ctx.font = "800 13px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText("⚽ MATCHLINE • KNOCKOUT BRACKET", padX, 42);
@@ -4188,7 +5569,6 @@ function exportBracketImage(compId){
     const subText = `${comp.stageMode === "groups_ko" ? "Group Stage + Knockouts" : "Straight Knockout"} • ${comp.participants.length} Participants`;
     ctx.fillText(subText, padX, 108);
 
-    // Status pill top-right
     const statusText = finalInfo ? "CHAMPION CROWNED" : "IN PROGRESS";
     ctx.font = "800 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     const pillW = ctx.measureText(statusText).width + 28;
@@ -4201,7 +5581,6 @@ function exportBracketImage(compId){
     ctx.fillStyle = finalInfo ? "#fde68a" : "#93c5fd";
     ctx.fillText(statusText, width - padX - pillW + 14, 63);
 
-    // Compute positions for every tie
     const positions = [];
     const roundStartY = headerH + 44;
     const tiesAreaH = bracketH - 52;
@@ -4210,7 +5589,6 @@ function exportBracketImage(compId){
         const x = padX + rIdx * (colW + colGap);
         const isFinalRound = r.ties.length === 1 && (r.ties[0].isFinal || rIdx === rounds.length - 1);
 
-        // Round Header
         roundRectPath(ctx, x, headerH, colW, 30, 8);
         ctx.fillStyle = isFinalRound ? "rgba(245,158,11,0.16)" : "#0d1b2f";
         ctx.fill();
@@ -4231,7 +5609,6 @@ function exportBracketImage(compId){
         });
     });
 
-    // Champion node position
     const champX = padX + rounds.length * (colW + colGap);
     const champCy = roundStartY + tiesAreaH / 2;
     const champCardH = 148;
@@ -4246,7 +5623,6 @@ function exportBracketImage(compId){
     ctx.font = "800 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText("CHAMPION", champX + 12, headerH + 19);
 
-    // Connector Lines
     for(let rIdx = 0; rIdx < rounds.length - 1; rIdx++){
         positions[rIdx].forEach((from, tIdx)=>{
             const to = positions[rIdx + 1][Math.floor(tIdx / 2)];
@@ -4268,7 +5644,6 @@ function exportBracketImage(compId){
         });
     }
 
-    // Final to Champion connector
     const lastPos = positions[rounds.length - 1]?.[0];
     if(lastPos){
         const x1 = lastPos.x + lastPos.w;
@@ -4286,7 +5661,6 @@ function exportBracketImage(compId){
         ctx.stroke();
     }
 
-    // Draw Tie Cards
     positions.forEach(roundList=>{
         roundList.forEach(pos=>{
             const { x, y, w, h, tie } = pos;
@@ -4300,7 +5674,6 @@ function exportBracketImage(compId){
             ctx.lineWidth = isFinal ? 1.6 : 1.1;
             ctx.stroke();
 
-            // Top label
             ctx.fillStyle = isFinal ? "#fbbf24" : "#94a3b8";
             ctx.font = "800 10px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
             ctx.fillText(isFinal ? "🏆 GRAND FINAL" : "TWO-LEG TIE", x + 12, y + 18);
@@ -4348,7 +5721,6 @@ function exportBracketImage(compId){
                 y + 59
             );
 
-            // Leg summary footer
             const legSummary = (tie.legs || []).map(l=>{
                 if(l.status === "bye") return "Auto-Advance";
                 return `L${l.leg}: ${l.status === "completed" ? `${l.homeScore}-${l.awayScore}` : "Pending"}`;
@@ -4359,7 +5731,6 @@ function exportBracketImage(compId){
         });
     });
 
-    // Draw Champion Node
     roundRectPath(ctx, champX, champY, champColW, champCardH, 14);
     ctx.fillStyle = finalInfo ? "#18140a" : "#0d192b";
     ctx.fill();
@@ -4385,10 +5756,7 @@ function exportBracketImage(compId){
     }
     ctx.textAlign = "left";
 
-    // Footer
-    ctx.fillStyle = "#64748b";
-    ctx.font = "600 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-    ctx.fillText("MATCHLINE • Esports & Football Competition Platform • Created by Sibonelo Innocent Kheswa", padX, height - 24);
+    drawSubtleWatermark(ctx, width, height, padX);
 
     const safeName = (comp.name || "tournament").toLowerCase().replace(/[^a-z0-9]+/g, "-");
     downloadOrShareCanvas(canvas, `${safeName}-bracket.png`, `${comp.name} — Knockout Bracket`);
@@ -4408,7 +5776,6 @@ function exportChampionImage(compId){
     canvas.height = height;
     const ctx = canvas.getContext("2d");
 
-    // Dark Esports Background
     const bg = ctx.createLinearGradient(0, 0, width, height);
     bg.addColorStop(0, "#050a14");
     bg.addColorStop(0.55, "#0b1629");
@@ -4416,7 +5783,6 @@ function exportChampionImage(compId){
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
 
-    // Radial Gold Spotlight
     const spot = ctx.createRadialGradient(width / 2, 340, 30, width / 2, 340, 520);
     spot.addColorStop(0, "rgba(245,158,11,0.28)");
     spot.addColorStop(0.5, "rgba(245,158,11,0.08)");
@@ -4424,7 +5790,6 @@ function exportChampionImage(compId){
     ctx.fillStyle = spot;
     ctx.fillRect(0, 0, width, height);
 
-    // Outer Gold Frame
     roundRectPath(ctx, 42, 42, width - 84, height - 84, 28);
     ctx.strokeStyle = "rgba(245,158,11,0.52)";
     ctx.lineWidth = 2.5;
@@ -4437,17 +5802,14 @@ function exportChampionImage(compId){
 
     ctx.textAlign = "center";
 
-    // Branding
     ctx.fillStyle = "#38bdf8";
     ctx.font = "900 22px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText("⚽ MATCHLINE", width / 2, 118);
 
-    // Tournament Name
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText(truncateCanvasText(ctx, info.tournamentName.toUpperCase(), width - 180), width / 2, 168);
 
-    // Trophy Halo & Illustration
     ctx.beginPath();
     ctx.arc(width / 2, 345, 110, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(245,158,11,0.12)";
@@ -4458,7 +5820,6 @@ function exportChampionImage(compId){
 
     drawCanvasTrophy(ctx, width / 2, 345, 2.7);
 
-    // Status Pill
     roundRectPath(ctx, width / 2 - 175, 495, 350, 42, 21);
     ctx.fillStyle = "rgba(245,158,11,0.18)";
     ctx.fill();
@@ -4469,7 +5830,6 @@ function exportChampionImage(compId){
     ctx.font = "900 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText("CHAMPIONSHIP CONFIRMED", width / 2, 522);
 
-    // CHAMPIONS Display Title
     const titleGrad = ctx.createLinearGradient(0, 560, 0, 645);
     titleGrad.addColorStop(0, "#fffbeb");
     titleGrad.addColorStop(0.5, "#fcd34d");
@@ -4478,7 +5838,6 @@ function exportChampionImage(compId){
     ctx.font = "900 78px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText("CHAMPIONS", width / 2, 628);
 
-    // Winner Name
     ctx.fillStyle = "#ffffff";
     ctx.font = "900 62px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText(truncateCanvasText(ctx, info.championName, width - 160), width / 2, 728);
@@ -4489,7 +5848,6 @@ function exportChampionImage(compId){
         ctx.fillText(truncateCanvasText(ctx, info.championClan, width - 200), width / 2, 774);
     }
 
-    // Grand Final Scoreboard Card
     const boxW = 820;
     const boxH = 190;
     const boxX = (width - boxW) / 2;
@@ -4505,7 +5863,6 @@ function exportChampionImage(compId){
     ctx.font = "800 16px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText("GRAND FINAL RESULT", width / 2, boxY + 38);
 
-    // Score Pill
     roundRectPath(ctx, width / 2 - 90, boxY + 66, 180, 74, 14);
     ctx.fillStyle = "rgba(245,158,11,0.16)";
     ctx.fill();
@@ -4515,7 +5872,6 @@ function exportChampionImage(compId){
     ctx.font = "900 40px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText(info.finalScoreText, width / 2, boxY + 116);
 
-    // Winner & Runner-up sides
     ctx.fillStyle = "#94a3b8";
     ctx.font = "700 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText("CHAMPION", boxX + 165, boxY + 80);
@@ -4529,7 +5885,6 @@ function exportChampionImage(compId){
     ctx.font = "800 26px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText(truncateCanvasText(ctx, info.runnerUpName, 260), boxX + boxW - 165, boxY + 122);
 
-    // Date & Status Footer
     let metaLine = "Status: Tournament Completed";
     if(info.completedAt){
         metaLine += `   •   Completed: ${formatDate(info.completedAt)}`;
@@ -4538,9 +5893,9 @@ function exportChampionImage(compId){
     ctx.font = "600 20px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText(metaLine, width / 2, 1110);
 
-    ctx.fillStyle = "#64748b";
-    ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-    ctx.fillText("MATCHLINE • Created by Sibonelo Innocent Kheswa", width / 2, 1255);
+    ctx.fillStyle = "rgba(148,163,184,0.55)";
+    ctx.font = "600 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+    ctx.fillText("MATCHLINE • by Sibonelo Innocent Kheswa", width / 2, 1265);
 
     const safeName = (comp.name || "tournament").toLowerCase().replace(/[^a-z0-9]+/g, "-");
     downloadOrShareCanvas(canvas, `${safeName}-champion.png`, `${comp.name} — Champion`);
@@ -4560,13 +5915,16 @@ function viewCompetition(id, tab="overview"){
 function togglePostMode(){
     postViewEnabled = !postViewEnabled;
     document.getElementById("compViewBox").classList.toggle("post-mode", postViewEnabled);
-    toast(postViewEnabled ? "Post view on (clean screenshot mode)" : "Edit controls restored");
+    toast(postViewEnabled ? "Clean Hub view on (controls hidden)" : "Edit controls restored");
 }
 
-function renderStandingsTableHTML(title, rows){
+function renderStandingsTableHTML(title, rows, qualifyTop=0){
     return `
         <div class="card">
-            <div style="font-weight:900;margin-bottom:10px;color:#93c5fd;">${escapeHTML(title)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="font-weight:900;color:#93c5fd;">${escapeHTML(title)}</span>
+                ${qualifyTop ? `<small style="color:#34d399;font-size:.68rem;font-weight:700;">Top ${qualifyTop} qualify</small>` : ""}
+            </div>
             <div class="table-wrap">
                 <table style="min-width:460px;">
                     <thead>
@@ -4576,7 +5934,7 @@ function renderStandingsTableHTML(title, rows){
                     </thead>
                     <tbody>
                         ${rows.map((r, i)=>`
-                            <tr>
+                            <tr class="${qualifyTop && i < qualifyTop ? "qualify-row" : ""}">
                                 <td class="rank">${i+1}</td>
                                 <td><strong>${escapeHTML(playerName(r.id))}</strong></td>
                                 <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
@@ -4598,6 +5956,9 @@ function renderCompetitionViewer(id){
     document.getElementById("compViewTitle").textContent = comp.name;
     const showcaseBtn = document.getElementById("compShowcaseBtn");
     if(showcaseBtn) showcaseBtn.classList.toggle("hidden", comp.mode !== "tournament");
+    const reshuffleBtn = document.getElementById("compReshuffleBtn");
+    if(reshuffleBtn) reshuffleBtn.classList.toggle("hidden", !canReshuffleCompetition(comp));
+
     const body = document.getElementById("compViewBody");
 
     if(comp.mode === "league"){
@@ -4707,7 +6068,6 @@ function renderCompetitionViewer(id){
         return;
     }
 
-    /* TOURNAMENT VIEW */
     const tabs = [];
     if(comp.stageMode === "groups_ko"){
         tabs.push({ id:"overview", label:"📋 Groups" });
@@ -4736,7 +6096,7 @@ function renderCompetitionViewer(id){
             const table = computeTable(g.players, gMatches);
             html += `
                 <div>
-                    ${renderStandingsTableHTML(g.name, table)}
+                    ${renderStandingsTableHTML(g.name, table, 2)}
                     <div class="card" style="margin-top:8px;">
                         <div style="font-size:.75rem;font-weight:800;color:var(--muted);margin-bottom:6px;">Group Fixtures</div>
                         ${gMatches.map(m=>`
@@ -4801,25 +6161,41 @@ function copyCompetitionSummary(){
             text += resolved.map(t=>`${t.roundName}: *${playerName(t.winner)}* advanced`).join("\n");
         }
     }
-    text += `\nBy Sibonelo Innocent Kheswa`;
+    text += `\n— Matchline • by Sibonelo Innocent Kheswa`;
 
-    navigator.clipboard?.writeText(text.trim()).then(()=>toast("Summary copied for group chat!")).catch(()=>toast("Could not copy.", "error"));
+    copyText(text.trim(), "Summary copied for group chat!");
 }
 
 function deleteCompetition(id){
-    if(!confirm("Delete this competition?")) return;
-    const db = getDB();
-    db.competitions = db.competitions.filter(c=>c.id!==id);
-    saveDB(db);
-    if(activeViewCompId === id) closeModal("compViewModal");
-    if(activeShowcaseCompId === id) closeTournamentShowcase();
-    renderAll();
-    toast("Competition deleted.");
+    showConfirmModal(
+        "Delete Competition",
+        "Delete this competition and its fixtures permanently?",
+        "Delete",
+        "btn-danger",
+        ()=>{
+            const db = getDB();
+            db.competitions = db.competitions.filter(c=>c.id!==id);
+            saveDB(db);
+            if(activeViewCompId === id) closeModal("compViewModal");
+            if(activeShowcaseCompId === id) closeTournamentShowcase();
+            renderAll();
+            toast("Competition deleted.");
+        }
+    );
 }
 
 /* =========================================================
    RENDERERS
    ========================================================= */
+
+function setCompFilter(val){
+    compFilter = val;
+    document.querySelectorAll("#compFilters .filter-pill").forEach((el, idx)=>{
+        const keys = ["all","active","completed"];
+        el.classList.toggle("active", keys[idx] === val);
+    });
+    renderCompetitions();
+}
 
 function updateStats(){
     const db = getDB();
@@ -4831,9 +6207,13 @@ function updateStats(){
 
 function renderCompetitions(){
     const box = document.getElementById("competitionsList");
-    const comps = getDB().competitions;
+    let comps = getDB().competitions;
+    if(compFilter !== "all"){
+        comps = comps.filter(c=>(c.status || "active") === compFilter);
+    }
+
     if(!comps.length){
-        box.innerHTML = `<div class="card empty" style="grid-column:1/-1;"><div class="empty-icon">🏆</div><strong>No competitions yet</strong><p>Create a Tournament, League Phase, or League vs League war to get started.</p></div>`;
+        box.innerHTML = `<div class="card empty" style="grid-column:1/-1;"><div class="empty-icon">🏆</div><strong>No competitions found</strong><p>Create a Tournament, League Phase, or League vs League war to get started.</p></div>`;
         return;
     }
 
@@ -4872,6 +6252,7 @@ function renderCompetitions(){
                 </div>
                 <div class="comp-actions">
                     <button class="btn btn-primary btn-small" onclick="viewCompetition('${c.id}')">Open Hub</button>
+                    <button class="btn btn-cyan btn-small" onclick="openCompetitionPoster('${c.id}')">📸 Poster</button>
                     ${showcaseBtn}
                     <button class="btn btn-dark btn-small" onclick="deleteCompetition('${c.id}')">Delete</button>
                 </div>
@@ -4884,6 +6265,7 @@ function renderMatches(){
     const box = document.getElementById("matchesList");
     const q = (document.getElementById("matchSearch")?.value || "").toLowerCase().trim();
     const matches = getDB().matches.filter(m=>{
+        if(matchFilter !== "all" && m.status !== matchFilter) return false;
         const txt = `${playerName(m.player1)} ${playerName(m.player2)} ${m.type} ${m.status}`.toLowerCase();
         return txt.includes(q);
     });
@@ -4911,6 +6293,7 @@ function renderMatches(){
                     </div>
                     <div class="match-actions">
                         <button class="btn btn-success btn-small" onclick="openScoreModal('1v1','','${m.id}')">Submit Score</button>
+                        <button class="btn btn-cyan btn-small" onclick="open1v1Poster('${m.id}')">📸 Poster</button>
                         <button class="btn btn-dark btn-small" onclick="delete1v1Match('${m.id}')">Delete</button>
                     </div>
                 </div>
@@ -4934,6 +6317,7 @@ function renderMatches(){
                 </div>
                 <div class="match-actions">
                     <button class="btn btn-dark btn-small" onclick="openScoreModal('1v1','','${m.id}')">Edit</button>
+                    <button class="btn btn-cyan btn-small" onclick="open1v1Poster('${m.id}')">📸 Poster</button>
                     <button class="btn btn-primary btn-small" onclick="copy1v1Result('${m.id}')">Copy</button>
                     <button class="btn btn-dark btn-small" onclick="delete1v1Match('${m.id}')">Delete</button>
                 </div>
@@ -4968,7 +6352,7 @@ function renderRankings(){
         .filter(p=>p.username.toLowerCase().includes(q) || p.clan.toLowerCase().includes(q));
 
     if(!list.length){
-        body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted);">No players found.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">No players found.</td></tr>`;
         return;
     }
 
@@ -4978,8 +6362,7 @@ function renderRankings(){
         return `
             <tr>
                 <td class="rank">#${idx+1}</td>
-                <td><strong>${escapeHTML(p.username)}</strong><br><small style="color:var(--muted);">${escapeHTML(p.clan)}</small></td>
-                <td>${p.ovr}</td>
+                <td class="clickable-name" onclick="openPlayerProfile('${p.id}')"><strong>${escapeHTML(p.username)}</strong><br><small style="color:var(--muted);">${escapeHTML(p.clan)}</small></td>
                 <td><strong>${p.elo}</strong></td>
                 <td>${p.wins}W-${p.draws}D-${p.losses}L</td>
                 <td>${rate}%</td>
@@ -5001,10 +6384,10 @@ function renderPlayers(){
 
     box.innerHTML = list.map(p=>`
         <div class="player-card">
-            <div class="avatar">${initials(p.username)}</div>
-            <div class="player-main">
+            <div class="avatar" onclick="openPlayerProfile('${p.id}')">${initials(p.username)}</div>
+            <div class="player-main" onclick="openPlayerProfile('${p.id}')">
                 <div class="player-name">${escapeHTML(p.username)}</div>
-                <div class="player-meta">OVR ${p.ovr} • ${escapeHTML(p.clan)}</div>
+                <div class="player-meta">${escapeHTML(p.clan)} • ${p.wins}W-${p.draws}D-${p.losses}L</div>
             </div>
             <div class="player-elo">
                 <strong>${p.elo}</strong>
@@ -5017,7 +6400,7 @@ function renderPlayers(){
 
 function populateSelects(){
     const players = getDB().players;
-    const opts = `<option value="">Select player</option>` + players.map(p=>`<option value="${p.id}">${escapeHTML(p.username)} (OVR ${p.ovr})</option>`).join("");
+    const opts = `<option value="">Select player</option>` + players.map(p=>`<option value="${p.id}">${escapeHTML(p.username)} (ELO ${p.elo})</option>`).join("");
     const s1 = document.getElementById("matchPlayer1");
     const s2 = document.getElementById("matchPlayer2");
     if(s1 && s2){ s1.innerHTML = opts; s2.innerHTML = opts; }
@@ -5027,6 +6410,14 @@ function populateSelects(){
     renderLvlSelectors();
 }
 
+function renderSettings(){
+    const db = getDB();
+    const sElo = document.getElementById("settingStartingElo");
+    const sK = document.getElementById("settingEloK");
+    if(sElo) sElo.value = db.settings.startingElo || 1000;
+    if(sK) sK.value = db.settings.eloK || 32;
+}
+
 function renderAll(){
     updateStats();
     renderCompetitions();
@@ -5034,11 +6425,23 @@ function renderAll(){
     renderRecentMatches();
     renderRankings();
     renderPlayers();
+    renderSettings();
 }
 
 /* =========================================================
-   BACKUP & RESET
+   SETTINGS, BACKUP & RESET
    ========================================================= */
+
+document.getElementById("eloSettingsForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const startElo = Math.min(5000, Math.max(100, Number(document.getElementById("settingStartingElo").value) || 1000));
+    const kFactor = Math.min(100, Math.max(8, Number(document.getElementById("settingEloK").value) || 32));
+    const db = getDB();
+    db.settings.startingElo = startElo;
+    db.settings.eloK = kFactor;
+    saveDB(db);
+    toast("ELO settings saved.");
+});
 
 function exportData(){
     const blob = new Blob([JSON.stringify(getDB(), null, 2)], {type:"application/json"});
@@ -5063,6 +6466,7 @@ function importData(event){
             if(!imported || !Array.isArray(imported.players) || !Array.isArray(imported.matches) || !Array.isArray(imported.competitions)){
                 throw new Error("Invalid");
             }
+            if(!imported.settings) imported.settings = { eloK: 32, startingElo: 1000 };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
             populateSelects();
             renderAll();
@@ -5076,11 +6480,20 @@ function importData(event){
 }
 
 function resetEverything(){
-    if(!confirm("Delete all players, competitions, and matches on this device?")) return;
-    localStorage.removeItem(STORAGE_KEY);
-    populateSelects();
-    renderAll();
-    toast("Matchline reset.");
+    showConfirmModal(
+        "Reset Matchline",
+        "Delete all players, competitions, and matches on this device permanently?",
+        "Reset Everything",
+        "btn-danger",
+        ()=>{
+            try{
+                localStorage.removeItem(STORAGE_KEY);
+            }catch(e){}
+            populateSelects();
+            renderAll();
+            toast("Matchline reset.");
+        }
+    );
 }
 
 document.addEventListener("DOMContentLoaded", ()=>{
