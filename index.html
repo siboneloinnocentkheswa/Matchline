@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -617,6 +618,13 @@ tr.qualify-row td:first-child{
     font-weight:900;
 }
 
+.form-dot-sm{
+    width:17px;
+    height:17px;
+    border-radius:5px;
+    font-size:.58rem;
+}
+
 .form-W{background:rgba(16,185,129,.2);color:#34d399;border:1px solid rgba(16,185,129,.4);}
 .form-D{background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(245,158,11,.4);}
 .form-L{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.4);}
@@ -1211,6 +1219,11 @@ tr.qualify-row td:first-child{
     box-shadow:0 0 28px rgba(245,158,11,.14);
 }
 
+.eb-tie.is-third{
+    background:linear-gradient(160deg,#151c2d,#0e1624 60%,#1b1512);
+    border:1px solid rgba(217,119,6,.45);
+}
+
 .eb-tie-top{
     display:flex;
     justify-content:space-between;
@@ -1225,6 +1238,10 @@ tr.qualify-row td:first-child{
 
 .eb-tie.is-final .eb-tie-top{
     color:#fbbf24;
+}
+
+.eb-tie.is-third .eb-tie-top{
+    color:#f59e0b;
 }
 
 .eb-status-pill{
@@ -1501,7 +1518,7 @@ tr.qualify-row td:first-child{
     border:1px solid rgba(245,158,11,.35);
     border-radius:12px;
     padding:12px 18px;
-    margin:0 auto 14px;
+    margin:0 auto 12px;
     max-width:100%;
 }
 
@@ -1534,6 +1551,20 @@ tr.qualify-row td:first-child{
     border-radius:8px;
     background:rgba(245,158,11,.12);
     border:1px solid rgba(245,158,11,.32);
+}
+
+.champ-podium-third{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 14px;
+    border-radius:999px;
+    background:rgba(217,119,6,.14);
+    border:1px solid rgba(217,119,6,.4);
+    color:#fdba74;
+    font-size:.78rem;
+    font-weight:800;
+    margin:0 auto 14px;
 }
 
 .champ-meta{
@@ -2090,6 +2121,7 @@ tr.qualify-row td:first-child{
                     <th>Player</th>
                     <th>ELO</th>
                     <th>Record</th>
+                    <th>Form</th>
                     <th>Win Rate</th>
                     <th>Actions</th>
                 </tr>
@@ -2143,7 +2175,8 @@ tr.qualify-row td:first-child{
                     <input id="settingEloK" class="input" type="number" min="8" max="100" value="32" required>
                 </div>
             </div>
-            <div style="display:flex;justify-content:flex-end;">
+            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-dark btn-small" onclick="recalculateRatingsAction()">🔄 Recalculate All Ratings</button>
                 <button type="submit" class="btn btn-primary btn-small">Save ELO Settings</button>
             </div>
         </form>
@@ -2220,7 +2253,7 @@ tr.qualify-row td:first-child{
 </nav>
 
 <!-- =========================================================
-     ADD PLAYER MODAL (NO OVR)
+     ADD PLAYER MODAL
      ========================================================= -->
 <div id="addPlayerModal" class="modal">
     <div class="modal-box">
@@ -2252,7 +2285,7 @@ tr.qualify-row td:first-child{
 </div>
 
 <!-- =========================================================
-     EDIT PLAYER MODAL (NO OVR)
+     EDIT PLAYER MODAL
      ========================================================= -->
 <div id="editPlayerModal" class="modal">
     <div class="modal-box">
@@ -2372,7 +2405,7 @@ tr.qualify-row td:first-child{
                     </div>
                     <div class="form-group">
                         <label class="form-label">Tie Rule</label>
-                        <input class="input" value="2-Leg Ties • 1-Leg Final" disabled>
+                        <input class="input" value="2-Leg Ties • 1-Leg Final & 3rd" disabled>
                     </div>
                 </div>
                 <div class="form-group">
@@ -2625,7 +2658,7 @@ let posterState = { type: null, id: null, variant: "standings" };
 
 function createDatabase(){
     return {
-        version: "1.1",
+        version: "1.2",
         platform: "Matchline",
         creator: "Sibonelo Innocent Kheswa",
         players: [],
@@ -2650,6 +2683,15 @@ function getDB(){
         if(!data.settings) data.settings = { eloK: 32, startingElo: 1000 };
         if(!data.settings.eloK) data.settings.eloK = 32;
         if(!data.settings.startingElo) data.settings.startingElo = 1000;
+        data.players.forEach(p=>{
+            if(typeof p.startingElo !== "number" || Number.isNaN(p.startingElo)){
+                const tot = (p.wins || 0) + (p.draws || 0) + (p.losses || 0);
+                p.startingElo = tot === 0 ? (Number(p.elo) || data.settings.startingElo) : data.settings.startingElo;
+            }
+            if(typeof p.peakElo !== "number" || Number.isNaN(p.peakElo)){
+                p.peakElo = Math.max(p.startingElo, Number(p.elo) || p.startingElo);
+            }
+        });
         return data;
     }catch(e){
         const fresh = createDatabase();
@@ -2812,16 +2854,173 @@ document.addEventListener("keydown", e=>{
 });
 
 /* =========================================================
-   ELO & PLAYER HELPERS
+   ELO, CHRONOLOGICAL RECALCULATION & PLAYER FORM
    ========================================================= */
 
 function expectedScore(rA, rB){
     return 1 / (1 + Math.pow(10, (rB - rA) / 400));
 }
 
+function calculateEloDelta(rA, rB, scoreA, kFactor){
+    const k = Number(kFactor) || 32;
+    return Math.round(k * (scoreA - expectedScore(rA, rB)));
+}
+
 function calculateElo(rA, rB, score, customK){
     const k = customK !== undefined ? Number(customK) : (Number(getDB().settings.eloK) || 32);
-    return Math.max(0, Math.round(rA + k * (score - expectedScore(rA, rB))));
+    return Math.max(0, rA + calculateEloDelta(rA, rB, score, k));
+}
+
+function collectCompletedMatchEvents(db){
+    const events = [];
+
+    db.matches.forEach((m, idx)=>{
+        if(m.status !== "completed") return;
+        events.push({
+            kind: "1v1",
+            ref: m,
+            id1: m.player1,
+            id2: m.player2,
+            s1: m.score1,
+            s2: m.score2,
+            ranked: m.type === "Ranked",
+            ts: m.completedAt || m.createdAt || "",
+            order: idx
+        });
+    });
+
+    db.competitions.forEach((c, cIdx)=>{
+        const baseTs = c.createdAt || "";
+        if(c.mode === "league"){
+            (c.fixtures || []).forEach((fx, fIdx)=>{
+                if(fx.status !== "completed") return;
+                events.push({
+                    kind: "league",
+                    ref: fx,
+                    id1: fx.home,
+                    id2: fx.away,
+                    s1: fx.homeScore,
+                    s2: fx.awayScore,
+                    ranked: true,
+                    ts: fx.completedAt || baseTs,
+                    order: cIdx * 10000 + (fx.matchday || 0) * 100 + fIdx
+                });
+            });
+        }else if(c.mode === "lvl"){
+            (c.fixtures || []).forEach((fx, fIdx)=>{
+                if(fx.status !== "completed") return;
+                events.push({
+                    kind: "lvl",
+                    ref: fx,
+                    id1: fx.playerA,
+                    id2: fx.playerB,
+                    s1: fx.scoreA,
+                    s2: fx.scoreB,
+                    ranked: true,
+                    ts: fx.completedAt || baseTs,
+                    order: cIdx * 10000 + (fx.matchNum || fIdx)
+                });
+            });
+        }else if(c.mode === "tournament"){
+            (c.groupMatches || []).forEach((gm, gIdx)=>{
+                if(gm.status !== "completed") return;
+                events.push({
+                    kind: "group",
+                    ref: gm,
+                    id1: gm.home,
+                    id2: gm.away,
+                    s1: gm.homeScore,
+                    s2: gm.awayScore,
+                    ranked: true,
+                    ts: gm.completedAt || baseTs,
+                    order: cIdx * 10000 + (gm.matchday || 0) * 100 + gIdx
+                });
+            });
+            (c.knockoutTies || []).forEach((tie, tIdx)=>{
+                (tie.legs || []).forEach((l, lIdx)=>{
+                    if(l.status !== "completed") return;
+                    events.push({
+                        kind: "ko",
+                        ref: l,
+                        id1: l.home,
+                        id2: l.away,
+                        s1: l.homeScore,
+                        s2: l.awayScore,
+                        ranked: true,
+                        ts: l.completedAt || baseTs,
+                        order: cIdx * 10000 + 5000 + (tie.round || 1) * 100 + tIdx * 10 + lIdx
+                    });
+                });
+            });
+        }
+    });
+
+    events.sort((a, b)=>{
+        const ta = a.ts ? new Date(a.ts).getTime() : 0;
+        const tb = b.ts ? new Date(b.ts).getTime() : 0;
+        if(ta !== tb) return ta - tb;
+        return a.order - b.order;
+    });
+
+    return events;
+}
+
+function recalculateAllPlayerStats(db){
+    const k = Number(db.settings?.eloK) || 32;
+    const defaultStart = Number(db.settings?.startingElo) || 1000;
+    const pMap = {};
+
+    db.players.forEach(p=>{
+        const start = typeof p.startingElo === "number" && !Number.isNaN(p.startingElo) ? p.startingElo : defaultStart;
+        p.startingElo = start;
+        p.elo = start;
+        p.peakElo = start;
+        p.wins = 0;
+        p.draws = 0;
+        p.losses = 0;
+        pMap[p.id] = p;
+    });
+
+    const events = collectCompletedMatchEvents(db);
+
+    events.forEach(ev=>{
+        const p1 = pMap[ev.id1];
+        const p2 = pMap[ev.id2];
+        if(!p1 || !p2) return;
+
+        let res1, res2;
+        if(ev.s1 > ev.s2){
+            p1.wins++; p2.losses++;
+            res1 = 1; res2 = 0;
+        }else if(ev.s2 > ev.s1){
+            p2.wins++; p1.losses++;
+            res1 = 0; res2 = 1;
+        }else{
+            p1.draws++; p2.draws++;
+            res1 = 0.5; res2 = 0.5;
+        }
+
+        let d1 = 0, d2 = 0;
+        if(ev.ranked){
+            const old1 = p1.elo;
+            const old2 = p2.elo;
+            const delta = calculateEloDelta(old1, old2, res1, k);
+            p1.elo = Math.max(0, old1 + delta);
+            p2.elo = Math.max(0, old2 - delta);
+            d1 = p1.elo - old1;
+            d2 = p2.elo - old2;
+            p1.peakElo = Math.max(p1.peakElo, p1.elo);
+            p2.peakElo = Math.max(p2.peakElo, p2.elo);
+        }
+
+        if(ev.kind === "lvl"){
+            ev.ref.eloChangeA = d1;
+            ev.ref.eloChangeB = d2;
+        }else{
+            ev.ref.eloChange1 = d1;
+            ev.ref.eloChange2 = d2;
+        }
+    });
 }
 
 function findPlayer(id){
@@ -2856,62 +3055,79 @@ function formatDate(iso){
 
 function getPlayerRecentForm(playerId, limit=5){
     const db = getDB();
+    const events = collectCompletedMatchEvents(db);
     const history = [];
 
-    db.matches.forEach(m=>{
-        if(m.status !== "completed") return;
-        if(m.player1 !== playerId && m.player2 !== playerId) return;
-        const my = m.player1 === playerId ? m.score1 : m.score2;
-        const opp = m.player1 === playerId ? m.score2 : m.score1;
+    events.forEach(ev=>{
+        if(ev.id1 !== playerId && ev.id2 !== playerId) return;
+        const my = ev.id1 === playerId ? ev.s1 : ev.s2;
+        const opp = ev.id1 === playerId ? ev.s2 : ev.s1;
         history.push({
-            ts: m.createdAt || "",
             res: my > opp ? "W" : my < opp ? "L" : "D",
-            gf: my, ga: opp
+            gf: my,
+            ga: opp
         });
-    });
-
-    db.competitions.forEach(c=>{
-        const ts = c.createdAt || "";
-        if(c.mode === "league"){
-            (c.fixtures || []).forEach(fx=>{
-                if(fx.status !== "completed") return;
-                if(fx.home !== playerId && fx.away !== playerId) return;
-                const my = fx.home === playerId ? fx.homeScore : fx.awayScore;
-                const opp = fx.home === playerId ? fx.awayScore : fx.homeScore;
-                history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
-            });
-        }else if(c.mode === "lvl"){
-            (c.fixtures || []).forEach(fx=>{
-                if(fx.status !== "completed") return;
-                if(fx.playerA !== playerId && fx.playerB !== playerId) return;
-                const my = fx.playerA === playerId ? fx.scoreA : fx.scoreB;
-                const opp = fx.playerA === playerId ? fx.scoreB : fx.scoreA;
-                history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
-            });
-        }else if(c.mode === "tournament"){
-            (c.groupMatches || []).forEach(gm=>{
-                if(gm.status !== "completed") return;
-                if(gm.home !== playerId && gm.away !== playerId) return;
-                const my = gm.home === playerId ? gm.homeScore : gm.awayScore;
-                const opp = gm.home === playerId ? gm.awayScore : gm.homeScore;
-                history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
-            });
-            (c.knockoutTies || []).forEach(tie=>{
-                (tie.legs || []).forEach(l=>{
-                    if(l.status !== "completed") return;
-                    if(l.home !== playerId && l.away !== playerId) return;
-                    const my = l.home === playerId ? l.homeScore : l.awayScore;
-                    const opp = l.home === playerId ? l.awayScore : l.homeScore;
-                    history.push({ ts, res: my > opp ? "W" : my < opp ? "L" : "D", gf: my, ga: opp });
-                });
-            });
-        }
     });
 
     const gf = history.reduce((s,x)=>s + (x.gf || 0), 0);
     const ga = history.reduce((s,x)=>s + (x.ga || 0), 0);
     const recent = history.slice(-limit).map(x=>x.res);
-    return { recent, gf, ga, totalLogged: history.length };
+
+    let streak = "";
+    if(history.length){
+        const last = history[history.length - 1].res;
+        let count = 0;
+        for(let i = history.length - 1; i >= 0; i--){
+            if(history[i].res === last) count++;
+            else break;
+        }
+        streak = `${count}${last}`;
+    }
+
+    return { recent, gf, ga, totalLogged: history.length, streak };
+}
+
+function getHeadToHeadStats(id1, id2){
+    if(!id1 || !id2 || id1 === id2) return null;
+    const db = getDB();
+    const events = collectCompletedMatchEvents(db);
+    let played = 0, w1 = 0, d = 0, w2 = 0, gf1 = 0, gf2 = 0;
+
+    events.forEach(ev=>{
+        const isPair = (ev.id1 === id1 && ev.id2 === id2) || (ev.id1 === id2 && ev.id2 === id1);
+        if(!isPair) return;
+        played++;
+        const s1 = ev.id1 === id1 ? ev.s1 : ev.s2;
+        const s2 = ev.id1 === id1 ? ev.s2 : ev.s1;
+        gf1 += s1;
+        gf2 += s2;
+        if(s1 > s2) w1++;
+        else if(s2 > s1) w2++;
+        else d++;
+    });
+
+    return { played, w1, d, w2, gf1, gf2 };
+}
+
+function updateProfileH2H(playerId){
+    const oppId = document.getElementById("profileH2HSelect")?.value;
+    const out = document.getElementById("profileH2HResult");
+    if(!out) return;
+    if(!oppId){
+        out.innerHTML = `<span style="color:var(--muted);font-size:.76rem;">Select an opponent to view all-time H2H.</span>`;
+        return;
+    }
+    const h2h = getHeadToHeadStats(playerId, oppId);
+    if(!h2h || h2h.played === 0){
+        out.innerHTML = `<span style="color:var(--muted);font-size:.76rem;">No completed matches against ${escapeHTML(playerName(oppId))} yet.</span>`;
+        return;
+    }
+    out.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:.8rem;gap:8px;flex-wrap:wrap;">
+            <span><strong>${h2h.w1}W</strong> - <strong>${h2h.d}D</strong> - <strong>${h2h.w2}L</strong> (${h2h.played} played)</span>
+            <span style="color:#7dd3fc;">Goals: ${h2h.gf1} - ${h2h.gf2}</span>
+        </div>
+    `;
 }
 
 function openPlayerProfile(id){
@@ -2926,6 +3142,9 @@ function openPlayerProfile(id){
 
     const db = getDB();
     const titles = db.competitions.filter(c=>c.status === "completed" && c.champion === id).length;
+    const opponents = db.players.filter(x=>x.id !== id);
+    const oppOptions = `<option value="">Compare H2H vs opponent...</option>` +
+        opponents.map(o=>`<option value="${o.id}">${escapeHTML(o.username)} (ELO ${o.elo})</option>`).join("");
 
     document.getElementById("profileModalTitle").textContent = p.username;
     document.getElementById("playerProfileBody").innerHTML = `
@@ -2936,10 +3155,14 @@ function openPlayerProfile(id){
                 <div style="color:var(--muted);font-size:.78rem;">${escapeHTML(p.clan)} • Joined ${formatDate(p.createdAt)}</div>
             </div>
         </div>
-        <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
+        <div class="stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px;">
             <div class="stat">
                 <div class="stat-value" style="color:#60a5fa;">${p.elo}</div>
-                <div class="stat-label">ELO Rating</div>
+                <div class="stat-label">ELO</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" style="color:#34d399;">${p.peakElo || p.elo}</div>
+                <div class="stat-label">Peak ELO</div>
             </div>
             <div class="stat">
                 <div class="stat-value">${rate}%</div>
@@ -2960,10 +3183,18 @@ function openPlayerProfile(id){
                 <strong>${form.gf} / ${form.ga} (${form.gf - form.ga >= 0 ? "+" : ""}${form.gf - form.ga})</strong>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;">
-                <span style="color:var(--muted);">Recent Form</span>
+                <span style="color:var(--muted);">Recent Form ${form.streak ? `(${form.streak})` : ""}</span>
                 <div class="form-badges">${formHTML}</div>
             </div>
         </div>
+        ${opponents.length ? `
+        <div class="card" style="background:#081322;margin-bottom:14px;">
+            <div style="font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:7px;">⚔️ Head-to-Head Lookup</div>
+            <select id="profileH2HSelect" class="select" style="min-height:38px;padding:6px 10px;font-size:.8rem;margin-bottom:8px;" onchange="updateProfileH2H('${p.id}')">
+                ${oppOptions}
+            </select>
+            <div id="profileH2HResult"><span style="color:var(--muted);font-size:.76rem;">Select an opponent to view all-time H2H.</span></div>
+        </div>` : ""}
         <div class="modal-actions">
             <button type="button" class="btn btn-dark" onclick="closeModal('playerProfileModal');editPlayer('${p.id}')">✏️ Edit Player</button>
             <button type="button" class="btn btn-primary" onclick="closeModal('playerProfileModal')">Close</button>
@@ -2973,7 +3204,7 @@ function openPlayerProfile(id){
 }
 
 /* =========================================================
-   PLAYER CRUD (NO OVR)
+   PLAYER CRUD
    ========================================================= */
 
 document.getElementById("addPlayerForm").addEventListener("submit", function(e){
@@ -2992,7 +3223,9 @@ document.getElementById("addPlayerForm").addEventListener("submit", function(e){
     db.players.push({
         id: uid("PLR"),
         username: name,
+        startingElo: elo,
         elo,
+        peakElo: elo,
         wins: 0, draws: 0, losses: 0,
         clan,
         createdAt: new Date().toISOString()
@@ -3100,7 +3333,8 @@ document.getElementById("matchForm").addEventListener("submit", function(e){
         eloChange1: 0,
         eloChange2: 0,
         winner: null,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        completedAt: null
     });
     saveDB(db);
     closeModal("matchModal");
@@ -3111,15 +3345,16 @@ document.getElementById("matchForm").addEventListener("submit", function(e){
 function delete1v1Match(id){
     showConfirmModal(
         "Delete 1v1 Match",
-        "Delete this 1v1 match permanently?",
+        "Delete this 1v1 match permanently? Any ELO and W/D/L stats from it will be reverted.",
         "Delete",
         "btn-danger",
         ()=>{
             const db = getDB();
             db.matches = db.matches.filter(m=>m.id!==id);
+            recalculateAllPlayerStats(db);
             saveDB(db);
             renderAll();
-            toast("Match deleted.");
+            toast("Match deleted & ratings updated.");
         }
     );
 }
@@ -3300,7 +3535,8 @@ function generateRoundRobinPairings(ids, legs=1){
                     away: homeFirst ? b : a,
                     homeScore: null,
                     awayScore: null,
-                    status: "pending"
+                    status: "pending",
+                    completedAt: null
                 });
             }
         }
@@ -3325,7 +3561,8 @@ function generateRoundRobinPairings(ids, legs=1){
                         away: homeFirst ? a : b,
                         homeScore: null,
                         awayScore: null,
-                        status: "pending"
+                        status: "pending",
+                        completedAt: null
                     });
                 }
             }
@@ -3339,9 +3576,9 @@ function generateRoundRobinPairings(ids, legs=1){
     return fixtures;
 }
 
-function createTwoLegTie(roundName, roundNum, p1, p2, isFinal=false){
+function createTwoLegTie(roundName, roundNum, p1, p2, isFinal=false, isThirdPlace=false){
     const isBye = p1 && !p2;
-    const legsCount = isFinal ? 1 : 2;
+    const legsCount = (isFinal || isThirdPlace) ? 1 : 2;
     const legs = [];
     for(let l = 1; l <= legsCount; l++){
         legs.push({
@@ -3350,7 +3587,8 @@ function createTwoLegTie(roundName, roundNum, p1, p2, isFinal=false){
             away: l === 1 ? p2 : p1,
             homeScore: null,
             awayScore: null,
-            status: isBye ? "bye" : "pending"
+            status: isBye ? "bye" : "pending",
+            completedAt: null
         });
     }
     return {
@@ -3358,6 +3596,7 @@ function createTwoLegTie(roundName, roundNum, p1, p2, isFinal=false){
         round: roundNum,
         roundName,
         isFinal,
+        isThirdPlace,
         player1: p1,
         player2: p2,
         legs,
@@ -3375,7 +3614,9 @@ function nextPowerOfTwo(n){
 function buildTournamentGroups(comp){
     const shuffled = shuffle([...comp.participants]);
     comp.participants = shuffled;
-    const groupCount = shuffled.length >= 8 ? Math.min(8, Math.floor(shuffled.length / 2)) : 2;
+    const groupCount = shuffled.length >= 12
+        ? Math.min(8, Math.floor(shuffled.length / 4))
+        : 2;
     const buckets = Array.from({length: groupCount}, (_, idx)=>({
         id: "GRP_" + idx,
         name: "Group " + String.fromCharCode(65 + idx),
@@ -3400,13 +3641,18 @@ function buildStraightKnockout(comp){
     const shuffled = shuffle([...comp.participants]);
     comp.participants = shuffled;
     comp.knockoutTies = [];
+    comp.champion = null;
+    comp.thirdPlace = null;
+    comp.completedAt = null;
+    comp.status = "active";
+
     const size = nextPowerOfTwo(shuffled.length);
     const padded = [...shuffled];
     while(padded.length < size) padded.push(null);
     for(let i = 0; i < padded.length; i += 2){
         const isFinalRound = padded.length === 2;
         comp.knockoutTies.push(
-            createTwoLegTie(isFinalRound ? "Final" : "Round 1", 1, padded[i], padded[i+1], isFinalRound)
+            createTwoLegTie(isFinalRound ? "Final" : "Round 1", 1, padded[i], padded[i+1], isFinalRound, false)
         );
     }
     advanceTournamentKnockouts(comp);
@@ -3444,6 +3690,7 @@ document.getElementById("competitionForm").addEventListener("submit", function(e
             groupMatches: [],
             knockoutTies: [],
             champion: null,
+            thirdPlace: null,
             status: "active",
             createdAt: new Date().toISOString()
         };
@@ -3515,7 +3762,8 @@ document.getElementById("competitionForm").addEventListener("submit", function(e
             playerB: shuffledB[idx],
             scoreA: null,
             scoreB: null,
-            status: "pending"
+            status: "pending",
+            completedAt: null
         }));
 
         db.competitions.unshift({
@@ -3585,7 +3833,8 @@ function reshuffleCompetition(compId){
             playerB: shuffledB[idx],
             scoreA: null,
             scoreB: null,
-            status: "pending"
+            status: "pending",
+            completedAt: null
         }));
     }else if(comp.mode === "tournament"){
         if(comp.stageMode === "groups_ko"){
@@ -3603,7 +3852,7 @@ function reshuffleCompetition(compId){
 }
 
 /* =========================================================
-   STANDINGS & ADVANCEMENT ENGINE
+   STANDINGS & ADVANCEMENT ENGINE (WITH 3RD PLACE)
    ========================================================= */
 
 function computeTable(playerIds, matches){
@@ -3645,7 +3894,7 @@ function computeTable(playerIds, matches){
 }
 
 function checkGroupStageCompletion(comp){
-    if(comp.mode !== "tournament" || comp.stageMode !== "groups_ko") return;
+    if(comp.mode !== "tournament" || comp.stageMode !== "groups_ko") return false;
 
     const allDone = comp.groupMatches.length > 0 && comp.groupMatches.every(m=>m.status === "completed");
     if(!allDone){
@@ -3654,13 +3903,15 @@ function checkGroupStageCompletion(comp){
             if(!hasPlayedKo){
                 comp.knockoutTies = [];
                 comp.champion = null;
+                comp.thirdPlace = null;
                 comp.completedAt = null;
                 comp.status = "active";
             }
         }
-        return;
+        return false;
     }
 
+    const wasUnlocked = comp.knockoutTies.length > 0;
     const groupTops = comp.groups.map(g=>{
         const table = computeTable(g.players, comp.groupMatches.filter(m=>m.groupId===g.id));
         return [table[0]?.id || null, table[1]?.id || null];
@@ -3688,11 +3939,11 @@ function checkGroupStageCompletion(comp){
         const roundName = size === 2 ? "Final" : size === 4 ? "Semi-Finals" : size === 8 ? "Quarter-Finals" : "Knockout Round 1";
         for(let i = 0; i < slots.length; i += 2){
             comp.knockoutTies.push(
-                createTwoLegTie(roundName, 1, slots[i], slots[i+1], size === 2)
+                createTwoLegTie(roundName, 1, slots[i], slots[i+1], size === 2, false)
             );
         }
     }else{
-        const r1Ties = comp.knockoutTies.filter(t=>t.round === 1);
+        const r1Ties = comp.knockoutTies.filter(t=>t.round === 1 && !t.isThirdPlace);
         r1Ties.forEach((tie, idx)=>{
             const p1 = slots[idx * 2] || null;
             const p2 = slots[idx * 2 + 1] || null;
@@ -3719,6 +3970,7 @@ function checkGroupStageCompletion(comp){
     }
 
     advanceTournamentKnockouts(comp);
+    return !wasUnlocked && comp.knockoutTies.length > 0;
 }
 
 function evaluateTieWinner(tie){
@@ -3738,18 +3990,65 @@ function evaluateTieWinner(tie){
     return null;
 }
 
+function syncTieParticipants(tie, p1, p2, rName, isFinal, isThirdPlace){
+    const isBye = p1 && !p2;
+    tie.roundName = rName;
+    tie.isFinal = isFinal;
+    tie.isThirdPlace = isThirdPlace;
+    tie.player1 = p1;
+    tie.player2 = p2;
+    const targetLegsCount = (isFinal || isThirdPlace) ? 1 : 2;
+
+    if(tie.legs.length !== targetLegsCount){
+        tie.legs = [];
+        for(let l = 1; l <= targetLegsCount; l++){
+            tie.legs.push({
+                leg: l,
+                home: l === 1 ? p1 : p2,
+                away: l === 1 ? p2 : p1,
+                homeScore: null,
+                awayScore: null,
+                status: isBye ? "bye" : "pending",
+                completedAt: null
+            });
+        }
+    }else{
+        tie.legs.forEach((l, lIdx)=>{
+            l.home = lIdx === 0 ? p1 : p2;
+            l.away = lIdx === 0 ? p2 : p1;
+            if(isBye) l.status = "bye";
+            else if(l.status === "bye") l.status = "pending";
+        });
+    }
+
+    if(isBye){
+        tie.winner = p1;
+        tie.status = "bye";
+    }else if(tie.legs.every(l=>l.status === "completed")){
+        tie.winner = evaluateTieWinner(tie);
+        tie.status = tie.winner ? "completed" : "pending";
+    }else{
+        tie.winner = null;
+        tie.status = "pending";
+    }
+}
+
 function advanceTournamentKnockouts(comp){
     if(!comp.knockoutTies.length) return;
 
-    const maxRound = Math.max(...comp.knockoutTies.map(t=>t.round));
+    const mainTies = comp.knockoutTies.filter(t=>!t.isThirdPlace);
+    if(!mainTies.length) return;
+
+    const maxRound = Math.max(...mainTies.map(t=>t.round));
 
     for(let rNum = 1; rNum <= maxRound; rNum++){
-        const roundTies = comp.knockoutTies.filter(t=>t.round === rNum);
-        const allResolved = roundTies.every(t=>t.status === "completed" || t.status === "bye");
+        const roundTies = comp.knockoutTies.filter(t=>t.round === rNum && !t.isThirdPlace);
+        const allResolved = roundTies.every(t=>(t.status === "completed" || t.status === "bye") && t.winner);
 
         if(!allResolved){
-            comp.knockoutTies = comp.knockoutTies.filter(t=>t.round <= rNum);
+            comp.knockoutTies = comp.knockoutTies.filter(t=>t.round <= rNum && !t.isThirdPlace);
             comp.champion = null;
+            comp.thirdPlace = null;
             comp.completedAt = null;
             comp.status = "active";
             return;
@@ -3759,6 +4058,8 @@ function advanceTournamentKnockouts(comp){
         if(winners.length === 1){
             comp.knockoutTies = comp.knockoutTies.filter(t=>t.round <= rNum);
             comp.champion = winners[0];
+            const thirdTie = comp.knockoutTies.find(t=>t.isThirdPlace);
+            comp.thirdPlace = thirdTie && thirdTie.winner ? thirdTie.winner : null;
             comp.status = "completed";
             if(!comp.completedAt) comp.completedAt = new Date().toISOString();
             return;
@@ -3767,60 +4068,48 @@ function advanceTournamentKnockouts(comp){
         const nextRound = rNum + 1;
         const isFinal = winners.length === 2;
         const rName = isFinal ? "Final" : winners.length === 4 ? "Semi-Finals" : winners.length === 8 ? "Quarter-Finals" : "Round " + nextRound;
-        const existingNextTies = comp.knockoutTies.filter(t=>t.round === nextRound);
+        const existingNextMain = comp.knockoutTies.filter(t=>t.round === nextRound && !t.isThirdPlace);
 
-        if(existingNextTies.length === 0){
+        if(existingNextMain.length === 0){
             for(let i = 0; i < winners.length; i += 2){
                 comp.knockoutTies.push(
-                    createTwoLegTie(rName, nextRound, winners[i] || null, winners[i+1] || null, isFinal)
+                    createTwoLegTie(rName, nextRound, winners[i] || null, winners[i+1] || null, isFinal, false)
                 );
             }
         }else{
-            existingNextTies.forEach((tie, idx)=>{
-                const p1 = winners[idx * 2] || null;
-                const p2 = winners[idx * 2 + 1] || null;
-                const isBye = p1 && !p2;
-                tie.roundName = rName;
-                tie.isFinal = isFinal;
-                tie.player1 = p1;
-                tie.player2 = p2;
-                const targetLegsCount = isFinal ? 1 : 2;
-                if(tie.legs.length !== targetLegsCount){
-                    tie.legs = [];
-                    for(let l = 1; l <= targetLegsCount; l++){
-                        tie.legs.push({
-                            leg: l,
-                            home: l === 1 ? p1 : p2,
-                            away: l === 1 ? p2 : p1,
-                            homeScore: null,
-                            awayScore: null,
-                            status: isBye ? "bye" : "pending"
-                        });
-                    }
-                }else{
-                    tie.legs.forEach((l, lIdx)=>{
-                        l.home = lIdx === 0 ? p1 : p2;
-                        l.away = lIdx === 0 ? p2 : p1;
-                        if(isBye) l.status = "bye";
-                        else if(l.status === "bye") l.status = "pending";
-                    });
-                }
-
-                if(isBye){
-                    tie.winner = p1;
-                    tie.status = "bye";
-                }else if(tie.legs.every(l=>l.status === "completed")){
-                    tie.winner = evaluateTieWinner(tie);
-                    tie.status = tie.winner ? "completed" : "pending";
-                }else{
-                    tie.winner = null;
-                    tie.status = "pending";
-                }
+            existingNextMain.forEach((tie, idx)=>{
+                syncTieParticipants(tie, winners[idx * 2] || null, winners[idx * 2 + 1] || null, rName, isFinal, false);
             });
+        }
+
+        // Seed 3rd Place Match from Semi-Final losers
+        if(isFinal && roundTies.length === 2){
+            const losers = roundTies.map(t=>{
+                if(!t.player1 || !t.player2 || !t.winner) return null;
+                return t.winner === t.player1 ? t.player2 : t.player1;
+            }).filter(Boolean);
+
+            const existingThird = comp.knockoutTies.find(t=>t.isThirdPlace);
+            if(losers.length === 2){
+                if(!existingThird){
+                    comp.knockoutTies.push(
+                        createTwoLegTie("3rd Place", nextRound, losers[0], losers[1], false, true)
+                    );
+                }else{
+                    existingThird.round = nextRound;
+                    syncTieParticipants(existingThird, losers[0], losers[1], "3rd Place", false, true);
+                }
+            }else if(existingThird){
+                comp.knockoutTies = comp.knockoutTies.filter(t=>!t.isThirdPlace);
+            }
         }
     }
 
-    const finalRoundTies = comp.knockoutTies.filter(t=>t.round === Math.max(...comp.knockoutTies.map(x=>x.round)));
+    const finalMainRound = Math.max(...comp.knockoutTies.filter(x=>!x.isThirdPlace).map(x=>x.round));
+    const finalRoundTies = comp.knockoutTies.filter(t=>t.round === finalMainRound && !t.isThirdPlace);
+    const thirdTie = comp.knockoutTies.find(t=>t.isThirdPlace);
+    comp.thirdPlace = thirdTie && thirdTie.winner ? thirdTie.winner : null;
+
     if(finalRoundTies.length === 1 && (finalRoundTies[0].status === "completed" || finalRoundTies[0].status === "bye") && finalRoundTies[0].winner){
         comp.champion = finalRoundTies[0].winner;
         comp.status = "completed";
@@ -3867,7 +4156,7 @@ function openScoreModal(ctxType, compId, matchId, legIndex=0){
             resetBtn.classList.remove("hidden");
         }
         hint.textContent = m.type === "Ranked"
-            ? (isEdit ? "Editing ranked match: previous ELO change is reversed and recalculated." : "Ranked match: ELO ratings update automatically.")
+            ? (isEdit ? "Editing ranked match: all ratings recalculate chronologically." : "Ranked match: ELO ratings update automatically.")
             : "Friendly match: no ELO change.";
     }else{
         const comp = db.competitions.find(x=>x.id===compId);
@@ -3959,13 +4248,14 @@ function resetScoreToPending(){
     if(ctxType === "1v1"){
         const m = db.matches.find(x=>x.id===matchId);
         if(!m || m.status !== "completed") return;
-        revertPlayerStats(db, m.player1, m.player2, m.score1, m.score2, m.eloChange1, m.eloChange2, m.type === "Ranked");
         m.score1 = null;
         m.score2 = null;
         m.eloChange1 = 0;
         m.eloChange2 = 0;
         m.winner = null;
         m.status = "pending";
+        m.completedAt = null;
+        recalculateAllPlayerStats(db);
         saveDB(db);
         closeModal("scoreModal");
         renderAll();
@@ -3979,132 +4269,58 @@ function resetScoreToPending(){
     if(comp.mode === "league"){
         const fx = comp.fixtures.find(x=>x.id===matchId);
         if(!fx || fx.status !== "completed") return;
-        revertPlayerStats(db, fx.home, fx.away, fx.homeScore, fx.awayScore, fx.eloChange1, fx.eloChange2, true);
         fx.homeScore = null;
         fx.awayScore = null;
         fx.eloChange1 = 0;
         fx.eloChange2 = 0;
         fx.status = "pending";
+        fx.completedAt = null;
         comp.champion = null;
         comp.status = "active";
     }else if(comp.mode === "lvl"){
         const fx = comp.fixtures.find(x=>x.id===matchId);
         if(!fx || fx.status !== "completed") return;
-        revertPlayerStats(db, fx.playerA, fx.playerB, fx.scoreA, fx.scoreB, fx.eloChangeA, fx.eloChangeB, true);
         fx.scoreA = null;
         fx.scoreB = null;
         fx.eloChangeA = 0;
         fx.eloChangeB = 0;
         fx.status = "pending";
+        fx.completedAt = null;
         comp.winnerSide = null;
         comp.status = "active";
     }else if(comp.mode === "tournament"){
         const gm = comp.groupMatches.find(x=>x.id===matchId);
         if(gm && gm.status === "completed"){
-            revertPlayerStats(db, gm.home, gm.away, gm.homeScore, gm.awayScore, gm.eloChange1, gm.eloChange2, true);
             gm.homeScore = null;
             gm.awayScore = null;
             gm.eloChange1 = 0;
             gm.eloChange2 = 0;
             gm.status = "pending";
+            gm.completedAt = null;
             checkGroupStageCompletion(comp);
         }else{
             const tie = comp.knockoutTies.find(x=>x.id===matchId);
             const leg = tie?.legs?.[legIndex];
             if(!tie || !leg || leg.status !== "completed") return;
-            revertPlayerStats(db, leg.home, leg.away, leg.homeScore, leg.awayScore, leg.eloChange1, leg.eloChange2, true);
             leg.homeScore = null;
             leg.awayScore = null;
             leg.eloChange1 = 0;
             leg.eloChange2 = 0;
             leg.status = "pending";
+            leg.completedAt = null;
             tie.winner = null;
             tie.status = "pending";
             advanceTournamentKnockouts(comp);
         }
     }
 
+    recalculateAllPlayerStats(db);
     saveDB(db);
     closeModal("scoreModal");
     renderAll();
     if(activeViewCompId === comp.id) renderCompetitionViewer(comp.id);
     if(activeShowcaseCompId === comp.id) renderTournamentShowcase(comp.id);
     toast("Fixture reset to pending.");
-}
-
-function applyPlayerStats(db, id1, id2, s1, s2, updateElo){
-    const p1 = db.players.find(p=>p.id===id1);
-    const p2 = db.players.find(p=>p.id===id2);
-    if(!p1 || !p2) return { d1:0, d2:0 };
-
-    const old1 = p1.elo, old2 = p2.elo;
-    let res1, res2;
-    if(s1 > s2){ p1.wins++; p2.losses++; res1 = 1; res2 = 0; }
-    else if(s2 > s1){ p2.wins++; p1.losses++; res1 = 0; res2 = 1; }
-    else { p1.draws++; p2.draws++; res1 = .5; res2 = .5; }
-
-    if(updateElo){
-        p1.elo = calculateElo(old1, old2, res1);
-        p2.elo = calculateElo(old2, old1, res2);
-    }
-    return { d1: p1.elo - old1, d2: p2.elo - old2 };
-}
-
-function revertPlayerStats(db, id1, id2, s1, s2, d1, d2, revertElo){
-    const p1 = db.players.find(p=>p.id===id1);
-    const p2 = db.players.find(p=>p.id===id2);
-    if(!p1 || !p2) return;
-
-    if(s1 > s2){
-        p1.wins = Math.max(0, p1.wins - 1);
-        p2.losses = Math.max(0, p2.losses - 1);
-    }else if(s2 > s1){
-        p2.wins = Math.max(0, p2.wins - 1);
-        p1.losses = Math.max(0, p1.losses - 1);
-    }else{
-        p1.draws = Math.max(0, p1.draws - 1);
-        p2.draws = Math.max(0, p2.draws - 1);
-    }
-
-    if(revertElo){
-        if(typeof d1 === "number" && !Number.isNaN(d1)){
-            p1.elo = Math.max(0, p1.elo - d1);
-        }
-        if(typeof d2 === "number" && !Number.isNaN(d2)){
-            p2.elo = Math.max(0, p2.elo - d2);
-        }
-    }
-}
-
-function recalculateMatchEloChange(db, id1, id2, s1, s2, storedDelta1, storedDelta2, apply){
-    const p1 = db.players.find(p=>p.id===id1);
-    const p2 = db.players.find(p=>p.id===id2);
-    if(!p1 || !p2) return { d1:0, d2:0 };
-
-    let res1, res2;
-    if(s1 > s2){ res1 = 1; res2 = 0; }
-    else if(s2 > s1){ res1 = 0; res2 = 1; }
-    else { res1 = .5; res2 = .5; }
-
-    let approxPre1 = p1.elo;
-    let approxPre2 = p2.elo;
-    if(typeof storedDelta1 === "number" && !Number.isNaN(storedDelta1)){
-        approxPre1 = Math.max(0, p1.elo - storedDelta1);
-    }
-    if(typeof storedDelta2 === "number" && !Number.isNaN(storedDelta2)){
-        approxPre2 = Math.max(0, p2.elo - storedDelta2);
-    }
-
-    const newElo1 = calculateElo(approxPre1, approxPre2, res1);
-    const newElo2 = calculateElo(approxPre2, approxPre1, res2);
-    const d1 = newElo1 - approxPre1;
-    const d2 = newElo2 - approxPre2;
-
-    if(apply){
-        p1.elo = Math.max(0, approxPre1 + d1);
-        p2.elo = Math.max(0, approxPre2 + d2);
-    }
-    return { d1, d2 };
 }
 
 document.getElementById("scoreForm").addEventListener("submit", function(e){
@@ -4121,25 +4337,20 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
     }
 
     const db = getDB();
+    let customToast = null;
 
     if(ctxType === "1v1"){
         const m = db.matches.find(x=>x.id===matchId);
         if(!m) return;
 
         const isEdit = m.status === "completed";
-        if(isEdit){
-            revertPlayerStats(db, m.player1, m.player2, m.score1, m.score2, m.eloChange1, m.eloChange2, m.type === "Ranked");
-        }
-
         m.score1 = s1;
         m.score2 = s2;
         m.status = "completed";
+        if(!m.completedAt) m.completedAt = new Date().toISOString();
         m.winner = s1 > s2 ? m.player1 : s2 > s1 ? m.player2 : null;
 
-        const deltas = applyPlayerStats(db, m.player1, m.player2, s1, s2, m.type === "Ranked");
-        m.eloChange1 = deltas.d1;
-        m.eloChange2 = deltas.d2;
-
+        recalculateAllPlayerStats(db);
         saveDB(db);
         closeModal("scoreModal");
         renderAll();
@@ -4154,23 +4365,16 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
         const fx = comp.fixtures.find(x=>x.id===matchId);
         if(!fx) return;
 
-        const isEdit = fx.status === "completed";
-        if(isEdit){
-            revertPlayerStats(db, fx.home, fx.away, fx.homeScore, fx.awayScore, fx.eloChange1, fx.eloChange2, true);
-        }
-
         fx.homeScore = s1;
         fx.awayScore = s2;
         fx.status = "completed";
-
-        const deltas = applyPlayerStats(db, fx.home, fx.away, s1, s2, true);
-        fx.eloChange1 = deltas.d1;
-        fx.eloChange2 = deltas.d2;
+        if(!fx.completedAt) fx.completedAt = new Date().toISOString();
 
         if(comp.fixtures.every(x=>x.status === "completed")){
             const table = computeTable(comp.participants, comp.fixtures);
             comp.champion = table[0]?.id || null;
             comp.status = "completed";
+            if(comp.champion) customToast = `👑 ${playerName(comp.champion)} won the league!`;
         }else{
             comp.champion = null;
             comp.status = "active";
@@ -4179,18 +4383,10 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
         const fx = comp.fixtures.find(x=>x.id===matchId);
         if(!fx) return;
 
-        const isEdit = fx.status === "completed";
-        if(isEdit){
-            revertPlayerStats(db, fx.playerA, fx.playerB, fx.scoreA, fx.scoreB, fx.eloChangeA, fx.eloChangeB, true);
-        }
-
         fx.scoreA = s1;
         fx.scoreB = s2;
         fx.status = "completed";
-
-        const deltas = applyPlayerStats(db, fx.playerA, fx.playerB, s1, s2, true);
-        fx.eloChangeA = deltas.d1;
-        fx.eloChangeB = deltas.d2;
+        if(!fx.completedAt) fx.completedAt = new Date().toISOString();
 
         if(comp.fixtures.every(x=>x.status === "completed")){
             let ptsA = 0, ptsB = 0, gfA = 0, gfB = 0;
@@ -4204,6 +4400,7 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
             else if(ptsB > ptsA || (ptsA === ptsB && gfB > gfA)) comp.winnerSide = comp.sideBName;
             else comp.winnerSide = "Draw";
             comp.status = "completed";
+            customToast = comp.winnerSide === "Draw" ? "War finished in a Draw!" : `🔥 ${comp.winnerSide} won the war!`;
         }else{
             comp.winnerSide = null;
             comp.status = "active";
@@ -4211,20 +4408,16 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
     }else if(comp.mode === "tournament"){
         const gm = comp.groupMatches.find(x=>x.id===matchId);
         if(gm){
-            const isEdit = gm.status === "completed";
-            if(isEdit){
-                revertPlayerStats(db, gm.home, gm.away, gm.homeScore, gm.awayScore, gm.eloChange1, gm.eloChange2, true);
-            }
-
             gm.homeScore = s1;
             gm.awayScore = s2;
             gm.status = "completed";
+            if(!gm.completedAt) gm.completedAt = new Date().toISOString();
 
-            const deltas = applyPlayerStats(db, gm.home, gm.away, s1, s2, true);
-            gm.eloChange1 = deltas.d1;
-            gm.eloChange2 = deltas.d2;
-
-            checkGroupStageCompletion(comp);
+            const unlockedKo = checkGroupStageCompletion(comp);
+            if(unlockedKo){
+                if(activeViewCompId === comp.id) activeSubtab = "knockout";
+                customToast = "Group Stage complete! Knockout Bracket unlocked.";
+            }
         }else{
             const tie = comp.knockoutTies.find(x=>x.id===matchId);
             const leg = tie?.legs?.[legIndex];
@@ -4246,24 +4439,34 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
                 }
             }
 
-            const isEdit = leg.status === "completed";
-            if(isEdit){
-                revertPlayerStats(db, leg.home, leg.away, leg.homeScore, leg.awayScore, leg.eloChange1, leg.eloChange2, true);
-            }
-
             leg.homeScore = s1;
             leg.awayScore = s2;
             leg.status = "completed";
-
-            const deltas = applyPlayerStats(db, leg.home, leg.away, s1, s2, true);
-            leg.eloChange1 = deltas.d1;
-            leg.eloChange2 = deltas.d2;
+            if(!leg.completedAt) leg.completedAt = new Date().toISOString();
 
             const allDone = tie.legs.every(l=>l.status === "completed" || l.status === "bye");
             if(allDone){
-                tie.winner = evaluateTieWinner(tie);
-                tie.status = "completed";
-                advanceTournamentKnockouts(comp);
+                const winnerId = evaluateTieWinner(tie);
+                if(winnerId){
+                    tie.winner = winnerId;
+                    tie.status = "completed";
+                    advanceTournamentKnockouts(comp);
+                    if(tie.isFinal){
+                        customToast = `👑 ${playerName(winnerId)} is the Champion!`;
+                    }else if(tie.isThirdPlace){
+                        customToast = `🥉 ${playerName(winnerId)} took 3rd Place!`;
+                    }else{
+                        const nextTie = comp.knockoutTies.find(t=>!t.isThirdPlace && t.round === tie.round + 1 && (t.player1 === winnerId || t.player2 === winnerId));
+                        customToast = nextTie
+                            ? `✅ ${playerName(winnerId)} advanced to ${nextTie.roundName}!`
+                            : `✅ ${playerName(winnerId)} advanced!`;
+                    }
+                }else{
+                    tie.winner = null;
+                    tie.status = "pending";
+                    advanceTournamentKnockouts(comp);
+                    customToast = "Aggregate is tied—update the deciding leg so a winner can advance.";
+                }
             }else{
                 tie.winner = null;
                 tie.status = "pending";
@@ -4272,12 +4475,13 @@ document.getElementById("scoreForm").addEventListener("submit", function(e){
         }
     }
 
+    recalculateAllPlayerStats(db);
     saveDB(db);
     closeModal("scoreModal");
     renderAll();
     if(activeViewCompId === comp.id) renderCompetitionViewer(comp.id);
     if(activeShowcaseCompId === comp.id) renderTournamentShowcase(comp.id);
-    toast("Result saved.");
+    toast(customToast || "Result saved.");
 });
 
 /* =========================================================
@@ -4564,8 +4768,9 @@ function exportActivePosterPNG(){
 
 function getEsportsRoundLabel(roundTies, fallbackName){
     if(!roundTies || !roundTies.length) return fallbackName || "Round";
-    const count = roundTies.length;
-    if(count === 1 || roundTies[0].isFinal) return "Grand Final";
+    const mainTies = roundTies.filter(t=>!t.isThirdPlace);
+    const count = mainTies.length || roundTies.length;
+    if(count === 1 || (mainTies[0] && mainTies[0].isFinal)) return "Grand Final";
     if(count === 2) return "Semi-Finals";
     if(count === 4) return "Quarter-Finals";
     if(count === 8) return "Round of 16";
@@ -4592,8 +4797,10 @@ function getTournamentFinalInfo(comp){
     if(!Array.isArray(comp.knockoutTies) || !comp.knockoutTies.length){
         return null;
     }
-    const maxRound = Math.max(...comp.knockoutTies.map(t=>t.round));
-    const finalTies = comp.knockoutTies.filter(t=>t.round === maxRound);
+    const mainTies = comp.knockoutTies.filter(t=>!t.isThirdPlace);
+    if(!mainTies.length) return null;
+    const maxRound = Math.max(...mainTies.map(t=>t.round));
+    const finalTies = mainTies.filter(t=>t.round === maxRound);
     if(finalTies.length !== 1) return null;
 
     const finalTie = finalTies[0];
@@ -4613,12 +4820,17 @@ function getTournamentFinalInfo(comp){
         finalScoreText = `${champScore} - ${runnerScore}`;
     }
 
+    const thirdTie = comp.knockoutTies.find(t=>t.isThirdPlace);
+    const thirdPlaceId = thirdTie && thirdTie.winner ? thirdTie.winner : (comp.thirdPlace || null);
+
     return {
         championId: comp.champion,
         championName: playerName(comp.champion),
         championClan: champPlayer && champPlayer.clan && champPlayer.clan !== "Free Agent" ? champPlayer.clan : "",
         runnerUpId,
         runnerUpName: runnerUpId ? playerName(runnerUpId) : "Bye",
+        thirdPlaceId,
+        thirdPlaceName: thirdPlaceId ? playerName(thirdPlaceId) : null,
         champScore,
         runnerScore,
         finalScoreText,
@@ -4663,6 +4875,10 @@ function renderChampionshipPresentationHTML(comp, inShowcase=false){
         ? `<span>Completed: <strong>${escapeHTML(formatDate(info.completedAt))}</strong></span>`
         : "";
 
+    const thirdHTML = info.thirdPlaceName
+        ? `<div><div class="champ-podium-third">🥉 3rd Place: ${escapeHTML(info.thirdPlaceName)}</div></div>`
+        : "";
+
     return `
         <div class="champ-showcase">
             <div class="champ-confetti">${confettiBits}</div>
@@ -4684,6 +4900,7 @@ function renderChampionshipPresentationHTML(comp, inShowcase=false){
                         <strong style="color:#cbd5e1;">${escapeHTML(info.runnerUpName)}</strong>
                     </div>
                 </div>
+                ${thirdHTML}
 
                 <div class="champ-meta">
                     <span>Tournament: <strong>${escapeHTML(info.tournamentName)}</strong></span>
@@ -4708,7 +4925,7 @@ function getOrderedKnockoutRounds(comp){
         byRound[t.round].push(t);
     });
     return Object.keys(byRound).sort((a,b)=>Number(a)-Number(b)).map(rNum=>{
-        const ties = byRound[rNum];
+        const ties = byRound[rNum].sort((a,b)=>(a.isThirdPlace ? 1 : 0) - (b.isThirdPlace ? 1 : 0));
         return {
             round: Number(rNum),
             label: getEsportsRoundLabel(ties, ties[0]?.roundName),
@@ -4726,7 +4943,8 @@ function renderEsportsBracketHTML(comp, options={}){
     const finalInfo = getTournamentFinalInfo(comp);
 
     let roundsHTML = rounds.map((r, rIdx)=>{
-        const isFinalRound = r.ties.length === 1 && (r.ties[0].isFinal || rIdx === rounds.length - 1);
+        const mainTies = r.ties.filter(t=>!t.isThirdPlace);
+        const isFinalRound = mainTies.length === 1 && (mainTies[0].isFinal || rIdx === rounds.length - 1);
         const tiesHTML = r.ties.map((tie, tIdx)=>{
             const p1 = tie.player1 ? playerName(tie.player1) : "BYE";
             const p2 = tie.player2 ? playerName(tie.player2) : "BYE";
@@ -4737,7 +4955,7 @@ function renderEsportsBracketHTML(comp, options={}){
             const p2Elim = Boolean(tie.winner && tie.player2 && tie.winner !== tie.player2);
 
             const statusLabel = tie.status === "completed"
-                ? (tie.isFinal ? "FINAL DECIDED" : "ADVANCING")
+                ? (tie.isFinal ? "FINAL DECIDED" : tie.isThirdPlace ? "3RD DECIDED" : "ADVANCING")
                 : tie.status === "bye" ? "BYE" : "LIVE / PENDING";
 
             const statusCls = tie.status === "completed"
@@ -4749,30 +4967,35 @@ function renderEsportsBracketHTML(comp, options={}){
                 const hName = playerName(l.home);
                 const aName = playerName(l.away);
                 const scoreText = l.status === "completed" ? `${l.homeScore}-${l.awayScore}` : "Pending";
+                const btnLabel = (tie.isFinal || tie.isThirdPlace) ? "Score" : `Leg ${l.leg}`;
+                const editLabel = (tie.isFinal || tie.isThirdPlace) ? "Edit" : `Edit L${l.leg}`;
                 const actionBtn = presentationMode ? "" : (
                     l.status === "pending"
-                        ? `<button class="btn btn-success btn-small admin-only" style="padding:2px 7px;min-height:22px;font-size:.64rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Leg ${l.leg}</button>`
-                        : `<button class="btn btn-dark btn-small admin-only" style="padding:2px 7px;min-height:22px;font-size:.64rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">Edit L${l.leg}</button>`
+                        ? `<button class="btn btn-success btn-small admin-only" style="padding:2px 7px;min-height:22px;font-size:.64rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">${btnLabel}</button>`
+                        : `<button class="btn btn-dark btn-small admin-only" style="padding:2px 7px;min-height:22px;font-size:.64rem;" onclick="openScoreModal('comp','${comp.id}','${tie.id}',${idx})">${editLabel}</button>`
                 );
                 return `<span class="eb-leg-chip" title="${escapeHTML(hName)} vs ${escapeHTML(aName)}">L${l.leg}: <strong>${scoreText}</strong></span>${actionBtn}`;
             }).join("");
 
+            const topLabel = tie.isFinal ? "🏆 GRAND FINAL" : tie.isThirdPlace ? "🥉 3RD PLACE MATCH" : "TWO-LEG TIE";
+            const tieClass = tie.isFinal ? "is-final" : tie.isThirdPlace ? "is-third" : "";
+
             return `
-                <div class="eb-tie ${tie.isFinal ? "is-final" : ""} ${tie.winner ? "is-decided" : ""}" data-round-idx="${rIdx}" data-tie-idx="${tIdx}">
+                <div class="eb-tie ${tieClass} ${tie.winner ? "is-decided" : ""}" data-round-idx="${rIdx}" data-tie-idx="${tIdx}" data-third="${tie.isThirdPlace ? "1" : "0"}">
                     <div class="eb-tie-top">
-                        <span>${tie.isFinal ? "🏆 GRAND FINAL" : `TWO-LEG TIE`}</span>
+                        <span>${topLabel}</span>
                         <span class="eb-status-pill ${statusCls}">${statusLabel}</span>
                     </div>
                     <div class="eb-team ${p1Win ? "is-winner" : ""} ${p1Elim ? "is-eliminated" : ""} ${!tie.player1 ? "is-bye" : ""}">
                         <div class="eb-team-name">
-                            ${p1Win ? "<span>👑</span>" : ""}
+                            ${p1Win ? `<span>${tie.isThirdPlace ? "🥉" : "👑"}</span>` : ""}
                             <span>${escapeHTML(p1)}</span>
                         </div>
                         <div class="eb-team-score">${!tie.player1 ? "—" : hasScores ? agg1 : "-"}</div>
                     </div>
                     <div class="eb-team ${p2Win ? "is-winner" : ""} ${p2Elim ? "is-eliminated" : ""} ${!tie.player2 ? "is-bye" : ""}">
                         <div class="eb-team-name">
-                            ${p2Win ? "<span>👑</span>" : ""}
+                            ${p2Win ? `<span>${tie.isThirdPlace ? "🥉" : "👑"}</span>` : ""}
                             <span>${escapeHTML(p2)}</span>
                         </div>
                         <div class="eb-team-score">${!tie.player2 ? "—" : hasScores ? agg2 : "-"}</div>
@@ -4786,7 +5009,7 @@ function renderEsportsBracketHTML(comp, options={}){
             <div class="eb-round">
                 <div class="eb-round-head ${isFinalRound ? "is-final-head" : ""}">
                     <span>${escapeHTML(r.label)}</span>
-                    <small>${r.ties.length} ${r.ties.length === 1 ? "Match" : "Ties"}</small>
+                    <small>${mainTies.length} ${mainTies.length === 1 ? "Match" : "Ties"}</small>
                 </div>
                 <div class="eb-ties">${tiesHTML}</div>
             </div>
@@ -4805,6 +5028,7 @@ function renderEsportsBracketHTML(comp, options={}){
                     <small>${finalInfo ? "TOURNAMENT WINNER" : "AWAITING FINAL"}</small>
                     <strong>${finalInfo ? escapeHTML(finalInfo.championName) : "TBD"}</strong>
                     ${finalInfo ? `<div style="font-size:.7rem;color:#fcd34d;margin-top:6px;font-weight:700;">Final: ${escapeHTML(finalInfo.finalScoreText)}</div>` : ""}
+                    ${finalInfo && finalInfo.thirdPlaceName ? `<div style="font-size:.66rem;color:#fdba74;margin-top:4px;font-weight:700;">🥉 3rd: ${escapeHTML(finalInfo.thirdPlaceName)}</div>` : ""}
                 </div>
             </div>
         </div>
@@ -4837,7 +5061,7 @@ function drawBracketConnectors(wrapEl){
     svg.setAttribute("width", w);
     svg.setAttribute("height", h);
 
-    const ties = [...inner.querySelectorAll(".eb-tie")];
+    const ties = [...inner.querySelectorAll(".eb-tie")].filter(el=>el.dataset.third !== "1");
     const byRound = {};
     ties.forEach(el=>{
         const r = Number(el.dataset.roundIdx);
@@ -5587,7 +5811,8 @@ function exportBracketImage(compId){
 
     rounds.forEach((r, rIdx)=>{
         const x = padX + rIdx * (colW + colGap);
-        const isFinalRound = r.ties.length === 1 && (r.ties[0].isFinal || rIdx === rounds.length - 1);
+        const mainTies = r.ties.filter(t=>!t.isThirdPlace);
+        const isFinalRound = mainTies.length === 1 && (mainTies[0].isFinal || rIdx === rounds.length - 1);
 
         roundRectPath(ctx, x, headerH, colW, 30, 8);
         ctx.fillStyle = isFinalRound ? "rgba(245,158,11,0.16)" : "#0d1b2f";
@@ -5611,7 +5836,7 @@ function exportBracketImage(compId){
 
     const champX = padX + rounds.length * (colW + colGap);
     const champCy = roundStartY + tiesAreaH / 2;
-    const champCardH = 148;
+    const champCardH = finalInfo && finalInfo.thirdPlaceName ? 164 : 148;
     const champY = champCy - champCardH / 2;
 
     roundRectPath(ctx, champX, headerH, champColW, 30, 8);
@@ -5624,8 +5849,10 @@ function exportBracketImage(compId){
     ctx.fillText("CHAMPION", champX + 12, headerH + 19);
 
     for(let rIdx = 0; rIdx < rounds.length - 1; rIdx++){
+        const mainNext = positions[rIdx + 1].filter(p=>!p.tie.isThirdPlace);
         positions[rIdx].forEach((from, tIdx)=>{
-            const to = positions[rIdx + 1][Math.floor(tIdx / 2)];
+            if(from.tie.isThirdPlace) return;
+            const to = mainNext[Math.floor(tIdx / 2)];
             if(!to) return;
             const x1 = from.x + from.w;
             const y1 = from.cy;
@@ -5644,7 +5871,7 @@ function exportBracketImage(compId){
         });
     }
 
-    const lastPos = positions[rounds.length - 1]?.[0];
+    const lastPos = positions[rounds.length - 1]?.find(p=>!p.tie.isThirdPlace);
     if(lastPos){
         const x1 = lastPos.x + lastPos.w;
         const y1 = lastPos.cy;
@@ -5665,18 +5892,19 @@ function exportBracketImage(compId){
         roundList.forEach(pos=>{
             const { x, y, w, h, tie } = pos;
             const isFinal = Boolean(tie.isFinal);
+            const isThird = Boolean(tie.isThirdPlace);
             const { agg1, agg2, hasScores } = getTieAggregate(tie);
 
             roundRectPath(ctx, x, y, w, h, 11);
-            ctx.fillStyle = isFinal ? "#16192b" : "#0e1b30";
+            ctx.fillStyle = isFinal ? "#16192b" : isThird ? "#151926" : "#0e1b30";
             ctx.fill();
-            ctx.strokeStyle = isFinal ? "rgba(245,158,11,0.65)" : (tie.winner ? "rgba(16,185,129,0.5)" : "#243957");
-            ctx.lineWidth = isFinal ? 1.6 : 1.1;
+            ctx.strokeStyle = isFinal ? "rgba(245,158,11,0.65)" : isThird ? "rgba(217,119,6,0.55)" : (tie.winner ? "rgba(16,185,129,0.5)" : "#243957");
+            ctx.lineWidth = (isFinal || isThird) ? 1.5 : 1.1;
             ctx.stroke();
 
-            ctx.fillStyle = isFinal ? "#fbbf24" : "#94a3b8";
+            ctx.fillStyle = isFinal ? "#fbbf24" : isThird ? "#f59e0b" : "#94a3b8";
             ctx.font = "800 10px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-            ctx.fillText(isFinal ? "🏆 GRAND FINAL" : "TWO-LEG TIE", x + 12, y + 18);
+            ctx.fillText(isFinal ? "🏆 GRAND FINAL" : isThird ? "🥉 3RD PLACE MATCH" : "TWO-LEG TIE", x + 12, y + 18);
 
             const drawTeamRow = (pid, score, isWin, isElim, rowY)=>{
                 const name = pid ? playerName(pid) : "BYE";
@@ -5695,7 +5923,7 @@ function exportBracketImage(compId){
                 if(isElim) ctx.globalAlpha = 0.45;
                 ctx.fillStyle = isWin ? "#ffffff" : (pid ? "#e2e8f0" : "#64748b");
                 ctx.font = (isWin ? "800 " : "600 ") + "12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-                const prefix = isWin ? "👑 " : "";
+                const prefix = isWin ? (isThird ? "🥉 " : "👑 ") : "";
                 ctx.fillText(truncateCanvasText(ctx, prefix + name, w - 78), x + 18, rowY + 18);
 
                 ctx.fillStyle = isWin ? (isFinal ? "#fde68a" : "#6ee7b7") : "#cbd5e1";
@@ -5753,6 +5981,11 @@ function exportBracketImage(compId){
         ctx.fillStyle = "#fcd34d";
         ctx.font = "700 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
         ctx.fillText(`Final: ${finalInfo.finalScoreText}`, champX + champColW / 2, champY + 132);
+        if(finalInfo.thirdPlaceName){
+            ctx.fillStyle = "#fdba74";
+            ctx.font = "700 11px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+            ctx.fillText(truncateCanvasText(ctx, `🥉 3rd: ${finalInfo.thirdPlaceName}`, champColW - 24), champX + champColW / 2, champY + 152);
+        }
     }
     ctx.textAlign = "left";
 
@@ -5885,13 +6118,19 @@ function exportChampionImage(compId){
     ctx.font = "800 26px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
     ctx.fillText(truncateCanvasText(ctx, info.runnerUpName, 260), boxX + boxW - 165, boxY + 122);
 
+    if(info.thirdPlaceName){
+        ctx.fillStyle = "#fdba74";
+        ctx.font = "800 22px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+        ctx.fillText(truncateCanvasText(ctx, `🥉 3rd Place: ${info.thirdPlaceName}`, width - 180), width / 2, 1072);
+    }
+
     let metaLine = "Status: Tournament Completed";
     if(info.completedAt){
         metaLine += `   •   Completed: ${formatDate(info.completedAt)}`;
     }
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 20px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-    ctx.fillText(metaLine, width / 2, 1110);
+    ctx.fillText(metaLine, width / 2, 1130);
 
     ctx.fillStyle = "rgba(148,163,184,0.55)";
     ctx.font = "600 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
@@ -6156,9 +6395,12 @@ function copyCompetitionSummary(){
         text += comp.fixtures.filter(f=>f.status==="completed").map(f=>`${playerName(f.playerA)} ${f.scoreA}-${f.scoreB} ${playerName(f.playerB)}`).join("\n");
     }else if(comp.mode === "tournament"){
         if(comp.champion) text += `👑 Champion: *${playerName(comp.champion)}*\n`;
+        const thirdTie = (comp.knockoutTies || []).find(t=>t.isThirdPlace);
+        const thirdId = thirdTie?.winner || comp.thirdPlace;
+        if(thirdId) text += `🥉 3rd Place: *${playerName(thirdId)}*\n`;
         const resolved = comp.knockoutTies.filter(t=>t.winner);
         if(resolved.length){
-            text += resolved.map(t=>`${t.roundName}: *${playerName(t.winner)}* advanced`).join("\n");
+            text += resolved.map(t=>`${t.roundName}: *${playerName(t.winner)}* ${t.isThirdPlace ? "won 3rd" : "advanced"}`).join("\n");
         }
     }
     text += `\n— Matchline • by Sibonelo Innocent Kheswa`;
@@ -6169,17 +6411,18 @@ function copyCompetitionSummary(){
 function deleteCompetition(id){
     showConfirmModal(
         "Delete Competition",
-        "Delete this competition and its fixtures permanently?",
+        "Delete this competition and its fixtures permanently? Any ELO and W/D/L stats from it will be reverted.",
         "Delete",
         "btn-danger",
         ()=>{
             const db = getDB();
             db.competitions = db.competitions.filter(c=>c.id!==id);
+            recalculateAllPlayerStats(db);
             saveDB(db);
             if(activeViewCompId === id) closeModal("compViewModal");
             if(activeShowcaseCompId === id) closeTournamentShowcase();
             renderAll();
-            toast("Competition deleted.");
+            toast("Competition deleted & ratings updated.");
         }
     );
 }
@@ -6352,19 +6595,24 @@ function renderRankings(){
         .filter(p=>p.username.toLowerCase().includes(q) || p.clan.toLowerCase().includes(q));
 
     if(!list.length){
-        body.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted);">No players found.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted);">No players found.</td></tr>`;
         return;
     }
 
     body.innerHTML = list.map((p, idx)=>{
         const tot = p.wins + p.draws + p.losses;
         const rate = tot ? Math.round((p.wins / tot) * 100) : 0;
+        const form = getPlayerRecentForm(p.id, 5);
+        const formHTML = form.recent.length
+            ? `<div class="form-badges">${form.recent.map(r=>`<span class="form-dot form-dot-sm form-${r}">${r}</span>`).join("")}</div>`
+            : `<span style="color:var(--muted);font-size:.72rem;">—</span>`;
         return `
             <tr>
                 <td class="rank">#${idx+1}</td>
                 <td class="clickable-name" onclick="openPlayerProfile('${p.id}')"><strong>${escapeHTML(p.username)}</strong><br><small style="color:var(--muted);">${escapeHTML(p.clan)}</small></td>
                 <td><strong>${p.elo}</strong></td>
                 <td>${p.wins}W-${p.draws}D-${p.losses}L</td>
+                <td>${formHTML}</td>
                 <td>${rate}%</td>
                 <td><button class="btn btn-dark btn-small" onclick="editPlayer('${p.id}')">Edit</button></td>
             </tr>
@@ -6382,20 +6630,27 @@ function renderPlayers(){
         return;
     }
 
-    box.innerHTML = list.map(p=>`
-        <div class="player-card">
-            <div class="avatar" onclick="openPlayerProfile('${p.id}')">${initials(p.username)}</div>
-            <div class="player-main" onclick="openPlayerProfile('${p.id}')">
-                <div class="player-name">${escapeHTML(p.username)}</div>
-                <div class="player-meta">${escapeHTML(p.clan)} • ${p.wins}W-${p.draws}D-${p.losses}L</div>
+    box.innerHTML = list.map(p=>{
+        const form = getPlayerRecentForm(p.id, 5);
+        const formDots = form.recent.length
+            ? `<div class="form-badges" style="margin-top:5px;">${form.recent.map(r=>`<span class="form-dot form-dot-sm form-${r}">${r}</span>`).join("")}</div>`
+            : "";
+        return `
+            <div class="player-card">
+                <div class="avatar" onclick="openPlayerProfile('${p.id}')">${initials(p.username)}</div>
+                <div class="player-main" onclick="openPlayerProfile('${p.id}')">
+                    <div class="player-name">${escapeHTML(p.username)}</div>
+                    <div class="player-meta">${escapeHTML(p.clan)} • ${p.wins}W-${p.draws}D-${p.losses}L</div>
+                    ${formDots}
+                </div>
+                <div class="player-elo">
+                    <strong>${p.elo}</strong>
+                    <small>ELO</small>
+                </div>
+                <button class="btn btn-dark btn-small" onclick="editPlayer('${p.id}')">Edit</button>
             </div>
-            <div class="player-elo">
-                <strong>${p.elo}</strong>
-                <small>ELO</small>
-            </div>
-            <button class="btn btn-dark btn-small" onclick="editPlayer('${p.id}')">Edit</button>
-        </div>
-    `).join("");
+        `;
+    }).join("");
 }
 
 function populateSelects(){
@@ -6432,6 +6687,15 @@ function renderAll(){
    SETTINGS, BACKUP & RESET
    ========================================================= */
 
+function recalculateRatingsAction(){
+    const db = getDB();
+    recalculateAllPlayerStats(db);
+    saveDB(db);
+    populateSelects();
+    renderAll();
+    toast("All player ratings & records recalculated.");
+}
+
 document.getElementById("eloSettingsForm").addEventListener("submit", function(e){
     e.preventDefault();
     const startElo = Math.min(5000, Math.max(100, Number(document.getElementById("settingStartingElo").value) || 1000));
@@ -6439,8 +6703,11 @@ document.getElementById("eloSettingsForm").addEventListener("submit", function(e
     const db = getDB();
     db.settings.startingElo = startElo;
     db.settings.eloK = kFactor;
+    recalculateAllPlayerStats(db);
     saveDB(db);
-    toast("ELO settings saved.");
+    populateSelects();
+    renderAll();
+    toast("ELO settings saved & ratings updated.");
 });
 
 function exportData(){
@@ -6468,9 +6735,12 @@ function importData(event){
             }
             if(!imported.settings) imported.settings = { eloK: 32, startingElo: 1000 };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+            const db = getDB();
+            recalculateAllPlayerStats(db);
+            saveDB(db);
             populateSelects();
             renderAll();
-            toast("Backup restored.");
+            toast("Backup restored & ratings synced.");
         }catch(e){
             toast("Invalid backup file.", "error");
         }
@@ -6505,3 +6775,4 @@ document.addEventListener("DOMContentLoaded", ()=>{
 </script>
 </body>
 </html>
+```
